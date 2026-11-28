@@ -3,18 +3,22 @@ using CargoTrack.Business.Abstract;
 using CargoTrack.DataAccess.Repositories.Abstract;
 using CargoTrack.DTO.CustomerDtos;
 using CargoTrack.Entity.Entities;
+using FluentValidation;
 using Mapster;
-using System.Net.Mail;
 
 namespace CargoTrack.Business.Concrete;
 
 public class CustomerService : ICustomerService
 {
     private readonly IRepository<Customer> _repository;
+    private readonly IValidator<CustomerDto> _validator;
 
-    public CustomerService(IRepository<Customer> repository)
+    public CustomerService(
+        IRepository<Customer> repository,
+        IValidator<CustomerDto> validator)
     {
         _repository = repository;
+        _validator = validator;
     }
 
     // Bütün müşterileri getir
@@ -39,19 +43,15 @@ public class CustomerService : ICustomerService
     // Müşteri oluştur veya güncelle
     public async Task<Guid> SaveAsync(CustomerDto dto)
     {
-        if (string.IsNullOrWhiteSpace(dto.FirstName) ||
-            string.IsNullOrWhiteSpace(dto.LastName) ||
-            string.IsNullOrWhiteSpace(dto.PhoneNumber))
-        {
-            throw new ArgumentException(
-                "Ad, soyad ve telefon numarası zorunludur.");
-        }
+        // DTO doğrulaması
+        var validationResult = await _validator.ValidateAsync(dto);
 
-        if (!string.IsNullOrWhiteSpace(dto.Email) &&
-            !MailAddress.TryCreate(dto.Email, out _))
+        if (!validationResult.IsValid)
         {
             throw new ArgumentException(
-                "Geçerli bir e-posta adresi giriniz.");
+                string.Join(" ",
+                    validationResult.Errors
+                        .Select(x => x.ErrorMessage)));
         }
 
         Customer customer;

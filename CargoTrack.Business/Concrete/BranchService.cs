@@ -4,6 +4,7 @@ using CargoTrack.Business.Abstract;
 using CargoTrack.DataAccess.Repositories.Abstract;
 using CargoTrack.DTO.BranchDtos;
 using CargoTrack.Entity.Entities;
+using FluentValidation;
 using Mapster;
 
 namespace CargoTrack.Business.Concrete;
@@ -14,53 +15,58 @@ public class BranchService : IBranchService
     private readonly IBranchUsageRepository _usageRepository;
     private readonly IRepository<AuditLog> _auditRepository;
     private readonly ICurrentUserContext _currentUser;
+    private readonly IValidator<BranchDto> _validator;
 
     public BranchService(
         IRepository<Branch> repository,
         IBranchUsageRepository usageRepository,
         IRepository<AuditLog> auditRepository,
-        ICurrentUserContext currentUser)
+        ICurrentUserContext currentUser,
+        IValidator<BranchDto> validator)
     {
         _repository = repository;
         _usageRepository = usageRepository;
         _auditRepository = auditRepository;
         _currentUser = currentUser;
+        _validator = validator;
     }
 
-    // Bütün şubeleri listele
     public async Task<List<BranchDto>> GetAllAsync()
     {
         var branches = await _repository.GetAllAsync();
-
         return branches.Adapt<List<BranchDto>>();
     }
 
-    // ID ile şube bul
     public async Task<BranchDto?> GetByIdAsync(Guid id)
     {
         var branch = await _repository.GetByIdAsync(id);
-
         return branch?.Adapt<BranchDto>();
     }
 
-    // Yeni şube ekle veya mevcut şubeyi güncelle
     public async Task<Guid> SaveAsync(BranchDto dto)
     {
-        if (string.IsNullOrWhiteSpace(dto.BranchCode) ||
-            string.IsNullOrWhiteSpace(dto.BranchName) ||
-            string.IsNullOrWhiteSpace(dto.BranchCity))
+        // FluentValidation: DTO doğrulaması
+        var validationResult = await _validator.ValidateAsync(dto);
+
+        if (!validationResult.IsValid)
         {
             throw new ArgumentException(
-                "Şube kodu, adı ve şehri zorunludur.");
+                string.Join(" ",
+                    validationResult.Errors
+                        .Select(x => x.ErrorMessage)));
         }
 
         string code = dto.BranchCode.Trim().ToUpperInvariant();
 
+        // İş kuralı: Şube kodu benzersiz olmalı.
         var branches = await _repository.GetAllAsync();
 
         bool duplicate = branches.Any(x =>
             x.Id != dto.Id &&
-            x.BranchCode.ToUpperInvariant() == code);
+            string.Equals(
+                x.BranchCode,
+                code,
+                StringComparison.OrdinalIgnoreCase));
 
         if (duplicate)
         {
@@ -91,8 +97,7 @@ public class BranchService : IBranchService
 
             oldValues = Snapshot(branch);
 
-            // Aktif şubeyi pasife almadan önce
-            // operasyon ve personel bağlantılarını kontrol et.
+            // Aktif şubeyi pasife almadan önce bağlantıları kontrol et.
             if (branch.IsActive && !dto.IsActive)
             {
                 if (await _usageRepository.HasOpenCargosAsync(branch.Id))
@@ -115,11 +120,11 @@ public class BranchService : IBranchService
         branch.BranchCode = code;
         branch.BranchName = dto.BranchName.Trim();
         branch.BranchCity = dto.BranchCity.Trim();
+
         branch.PhoneNumber =
             dto.PhoneNumber?.Trim() ?? string.Empty;
 
-        // Yeni şubeler her zaman aktif oluşturulur.
-        // Mevcut şubeler düzenleme formundan pasife alınabilir.
+        // Yeni şubeler aktif olarak oluşturulur.
         branch.IsActive = isNew || dto.IsActive;
 
         AddAudit(
@@ -132,7 +137,6 @@ public class BranchService : IBranchService
         return branch.Id;
     }
 
-    // Şubeyi soft delete ile sil
     public async Task<bool> DeleteAsync(Guid id)
     {
         var branch = await _repository.GetByIdAsync(id);
@@ -161,8 +165,7 @@ public class BranchService : IBranchService
 
         branch.UpdatedDate = DateTime.UtcNow;
 
-        // Mevcut GenericRepository.Delete metodu
-        // IsDeleted = true yapıyor.
+        // GenericRepository.Delete soft delete uygular.
         _repository.Delete(branch);
 
         AddAudit(branch, "Delete", oldValues);

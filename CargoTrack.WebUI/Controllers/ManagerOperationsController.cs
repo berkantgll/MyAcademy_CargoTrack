@@ -98,9 +98,12 @@ public class ManagerOperationsController : Controller
         var dashboard = await _workspaceService.GetAsync(
             branchId.Value, "verification");
 
-        // Teslimat doğrulama yalnızca varış şubesinde yapılır.
-        if (cargo.DestinationBranchName != dashboard.BranchName)
+
+        if (cargo.DestinationBranchId != branchId.Value)
+        {
             return Forbid();
+        }
+
 
         var employees = await _employeeService.GetAllAsync();
 

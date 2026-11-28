@@ -3,6 +3,7 @@ using CargoTrack.Business.Abstract;
 using CargoTrack.DataAccess.Repositories.Abstract;
 using CargoTrack.DTO.EmployeeDtos;
 using CargoTrack.Entity.Entities;
+using FluentValidation;
 using Mapster;
 
 namespace CargoTrack.Business.Concrete;
@@ -11,16 +12,19 @@ public class EmployeeService : IEmployeeService
 {
     private readonly IRepository<Employee> _repository;
     private readonly IRepository<Branch> _branchRepository;
+    private readonly IValidator<EmployeeDto> _validator;
 
     public EmployeeService(
         IRepository<Employee> repository,
-        IRepository<Branch> branchRepository)
+        IRepository<Branch> branchRepository,
+        IValidator<EmployeeDto> validator)
     {
         _repository = repository;
         _branchRepository = branchRepository;
+        _validator = validator;
     }
 
-    // Tüm personeller - Admin
+    // Bütün personeller - Admin
     public async Task<List<EmployeeDto>> GetAllAsync()
     {
         var employees = await _repository.GetAllAsync();
@@ -45,7 +49,6 @@ public class EmployeeService : IEmployeeService
     }
 
     // Yalnızca belirtilen şubedeki personeller
-    // Manager şube kimliğini Controller üzerinden alır.
     public async Task<List<EmployeeDto>> GetByBranchIdAsync(
         Guid branchId)
     {
@@ -93,14 +96,18 @@ public class EmployeeService : IEmployeeService
     // Personel ekle veya güncelle
     public async Task<Guid> SaveAsync(EmployeeDto dto)
     {
-        if (string.IsNullOrWhiteSpace(dto.EmployeeCode) ||
-            string.IsNullOrWhiteSpace(dto.FullName) ||
-            string.IsNullOrWhiteSpace(dto.PhoneNumber))
+        // FluentValidation
+        var validationResult = await _validator.ValidateAsync(dto);
+
+        if (!validationResult.IsValid)
         {
             throw new ArgumentException(
-                "Çalışan kodu, adı ve telefonu zorunludur.");
+                string.Join(" ",
+                    validationResult.Errors
+                        .Select(x => x.ErrorMessage)));
         }
 
+        // Şube gerçekten var mı ve aktif mi?
         var branch = await _branchRepository
             .GetByIdAsync(dto.BranchId);
 
@@ -112,11 +119,15 @@ public class EmployeeService : IEmployeeService
 
         string code = dto.EmployeeCode.Trim().ToUpperInvariant();
 
+        // Personel kodu benzersiz olmalı.
         var employees = await _repository.GetAllAsync();
 
         if (employees.Any(x =>
             x.Id != dto.Id &&
-            x.EmployeeCode.ToUpperInvariant() == code))
+            string.Equals(
+                x.EmployeeCode,
+                code,
+                StringComparison.OrdinalIgnoreCase)))
         {
             throw new InvalidOperationException(
                 "Bu çalışan kodu zaten kullanılıyor.");

@@ -11,6 +11,13 @@ using CargoTrack.WebUI.Seed;
 using CargoTrack.WebUI.Services;
 using FluentValidation;
 using Microsoft.EntityFrameworkCore;
+using CargoTrack.DTO.BranchDtos;
+using CargoTrack.DTO.CustomerDtos;
+using CargoTrack.DTO.EmployeeDtos;
+using CargoTrack.DTO.AddressDtos;
+using CargoTrack.DTO.CargoPriceDtos;
+
+
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -70,6 +77,29 @@ builder.Services.AddScoped<
 builder.Services.AddScoped<
     IUserDashboardService,
     UserDashboardService>();
+
+builder.Services.AddScoped<
+    IValidator<BranchDto>,
+    BranchDtoValidator>();
+
+builder.Services.AddScoped<
+    IValidator<CustomerDto>,
+    CustomerDtoValidator>();
+
+builder.Services.AddScoped<
+    IValidator<EmployeeDto>,
+    EmployeeDtoValidator>();
+
+builder.Services.AddScoped<
+    IValidator<AddressDto>,
+    AddressDtoValidator>();
+
+builder.Services.AddScoped<
+    IValidator<CargoPriceDto>,
+    CargoPriceDtoValidator>();
+
+
+
 
 
 // Domain Services

@@ -541,6 +541,9 @@ public class CargoService : ICargoService
             TotalPrice = cargo.TotalPrice,
             CreatedDate = cargo.CreatedDate,
             EstimatedDeliveryDate = cargo.EstimatedDeliveryDate,
+            OriginBranchId = cargo.OriginBranchId,
+            DestinationBranchId = cargo.DestinationBranchId,
+
 
             Movements = cargo.CargoMovements
                 .OrderByDescending(x => x.MovementDate)

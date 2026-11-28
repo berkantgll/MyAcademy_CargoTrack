@@ -23,60 +23,76 @@ public class ManagerWorkspaceService : IManagerWorkspaceService
         string page)
     {
         if (branchId == Guid.Empty)
-            throw new ArgumentException("Geçersiz şube.");
+        {
+            throw new ArgumentException(
+                "Geçersiz şube kimliği.",
+                nameof(branchId));
+        }
 
-        var dashboard = await _dashboardService.GetAsync(branchId);
+        var dashboard = await _dashboardService
+            .GetAsync(branchId);
 
+        // Servis yalnızca bu şubeyle ilişkili gönderileri getirir.
         var allCargos = await _cargoService
             .GetByBranchIdAsync(branchId);
 
+        // Şube adı yerine benzersiz ID ile kontrol yapıyoruz.
+        var destinationCargos = allCargos
+            .Where(x => x.DestinationBranchId == branchId)
+            .ToList();
 
-        var selected = page switch
-        {
-            "distribution" => allCargos.Where(x =>
-                x.DestinationBranchName == dashboard.BranchName &&
-                (x.Status == CargoStatus.AtDestinationBranch ||
-                 x.Status == CargoStatus.OutForDelivery)),
+        IEnumerable<CargoTrack.DTO.CargoDtos.CargoListDto> selected =
+            page switch
+            {
+                "distribution" => destinationCargos.Where(x =>
+                    x.Status == CargoStatus.AtDestinationBranch ||
+                    x.Status == CargoStatus.OutForDelivery),
 
-            "verification" => allCargos.Where(x =>
-                x.DestinationBranchName == dashboard.BranchName &&
-                x.Status == CargoStatus.OutForDelivery),
+                "verification" => destinationCargos.Where(x =>
+                    x.Status == CargoStatus.OutForDelivery),
 
-            "problems" => allCargos.Where(x =>
-                x.Status == CargoStatus.DeliveryFailed ||
-                x.Status == CargoStatus.ReturnInProgress ||
-                x.Status == CargoStatus.ReturnedToSender),
+                "problems" => allCargos.Where(x =>
+                    x.Status == CargoStatus.DeliveryFailed ||
+                    x.Status == CargoStatus.ReturnInProgress ||
+                    x.Status == CargoStatus.ReturnedToSender),
 
-            _ => allCargos.AsEnumerable()
-        };
-
+                _ => allCargos
+            };
 
         var statusGroups = allCargos
             .GroupBy(x => x.Status)
             .OrderBy(x => (int)x.Key)
-            .Select(g => new ManagerStatusSummaryDto
+            .Select(group => new ManagerStatusSummaryDto
             {
-                Status = g.Key,
-                Count = g.Count(),
+                Status = group.Key,
+                Count = group.Count(),
+
                 Percentage = allCargos.Count == 0
                     ? 0
                     : Math.Round(
-                        (decimal)g.Count() * 100 /
-                        allCargos.Count, 1)
+                        group.Count() * 100m / allCargos.Count,
+                        1)
             })
             .ToList();
 
         return new ManagerWorkspaceDto
         {
             Page = page,
+
             BranchName = dashboard.BranchName,
 
             TotalCargos = allCargos.Count,
+
             TodayIncoming = dashboard.TodayIncoming,
+
             TodayOutgoing = dashboard.TodayOutgoing,
+
             OutForDelivery = dashboard.OutForDelivery,
+
             DeliveredToday = dashboard.DeliveredToday,
+
             DelayedCargos = dashboard.DelayedCargos,
+
             ProblematicCargos = dashboard.ProblematicCargos,
 
             Cargos = selected

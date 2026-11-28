@@ -3,7 +3,7 @@ using CargoTrack.Business.Abstract;
 using CargoTrack.DataAccess.Repositories.Abstract;
 using CargoTrack.DTO.CargoPriceDtos;
 using CargoTrack.Entity.Entities;
-using CargoTrack.Entity.Enums;
+using FluentValidation;
 using Mapster;
 
 namespace CargoTrack.Business.Concrete;
@@ -11,13 +11,17 @@ namespace CargoTrack.Business.Concrete;
 public class CargoPriceService : ICargoPriceService
 {
     private readonly IRepository<CargoPrice> _repository;
+    private readonly IValidator<CargoPriceDto> _validator;
 
-    public CargoPriceService(IRepository<CargoPrice> repository)
+    public CargoPriceService(
+        IRepository<CargoPrice> repository,
+        IValidator<CargoPriceDto> validator)
     {
         _repository = repository;
+        _validator = validator;
     }
 
-    // Bütün fiyat tarifelerini getir
+    // Tüm fiyat tarifelerini getir
     public async Task<List<CargoPriceDto>> GetAllAsync()
     {
         var prices = await _repository.GetAllAsync();
@@ -25,57 +29,57 @@ public class CargoPriceService : ICargoPriceService
         return prices.Adapt<List<CargoPriceDto>>();
     }
 
-    // Tek fiyat tarifesini getir
+    // ID ile tarife getir
     public async Task<CargoPriceDto?> GetByIdAsync(Guid id)
     {
+        if (id == Guid.Empty)
+            return null;
+
         var price = await _repository.GetByIdAsync(id);
 
         return price?.Adapt<CargoPriceDto>();
     }
 
-    // Yeni tarife ekle veya mevcut tarifeyi güncelle
+    // Fiyat tarifesi oluştur veya güncelle
     public async Task<Guid> SaveAsync(CargoPriceDto dto)
     {
-        if (string.IsNullOrWhiteSpace(dto.OriginCity) ||
-            string.IsNullOrWhiteSpace(dto.DestinationCity))
-        {
-            throw new ArgumentException(
-                "Çıkış ve varış şehirleri boş olamaz.");
-        }
+        if (dto == null)
+            throw new ArgumentNullException(nameof(dto));
 
-        if (!Enum.IsDefined(typeof(DeliveryType), dto.Type))
-        {
-            throw new ArgumentException(
-                "Geçerli gönderi tipi seçilmelidir.");
-        }
+        // DTO kuralları
+        var result = await _validator.ValidateAsync(dto);
 
-        if (dto.BasePrice < 0 ||
-            dto.PricePerUnit <= 0 ||
-            dto.SpecialPackagingFee < 0 ||
-            dto.GiftWrappingFee < 0 ||
-            dto.InsuranceFee < 0)
+        if (!result.IsValid)
         {
             throw new ArgumentException(
-                "Fiyatlar geçerli ve negatif olmayan değerler olmalıdır.");
+                string.Join(" ",
+                    result.Errors.Select(x => x.ErrorMessage)));
         }
 
         string origin = dto.OriginCity.Trim();
         string destination = dto.DestinationCity.Trim();
 
+        // İş kuralı: Aynı güzergâh + gönderi tipi
+        // için birden fazla tarife oluşturulamaz.
         var prices = await _repository.GetAllAsync();
 
         bool duplicate = prices.Any(x =>
             x.Id != dto.Id &&
             x.Type == dto.Type &&
-            string.Equals(x.OriginCity, origin,
+            string.Equals(
+                x.OriginCity,
+                origin,
                 StringComparison.OrdinalIgnoreCase) &&
-            string.Equals(x.DestinationCity, destination,
+            string.Equals(
+                x.DestinationCity,
+                destination,
                 StringComparison.OrdinalIgnoreCase));
 
         if (duplicate)
         {
             throw new InvalidOperationException(
-                "Bu güzergâh ve gönderi tipi için tarife zaten var.");
+                "Bu güzergâh ve gönderi tipi için " +
+                "fiyat tarifesi zaten mevcut.");
         }
 
         CargoPrice price;
@@ -101,11 +105,14 @@ public class CargoPriceService : ICargoPriceService
         price.OriginCity = origin;
         price.DestinationCity = destination;
         price.Type = dto.Type;
+
         price.BasePrice = dto.BasePrice;
         price.PricePerUnit = dto.PricePerUnit;
+
         price.SpecialPackagingFee = dto.SpecialPackagingFee;
         price.GiftWrappingFee = dto.GiftWrappingFee;
         price.InsuranceFee = dto.InsuranceFee;
+
         price.IsActive = dto.IsActive;
 
         await _repository.SaveChangesAsync();
@@ -113,15 +120,19 @@ public class CargoPriceService : ICargoPriceService
         return price.Id;
     }
 
-    // Tarifeyi sil (Soft Delete)
+    // Fiyat tarifesini soft delete ile sil
     public async Task<bool> DeleteAsync(Guid id)
     {
+        if (id == Guid.Empty)
+            return false;
+
         var price = await _repository.GetByIdAsync(id);
 
         if (price == null)
             return false;
 
         price.UpdatedDate = DateTime.UtcNow;
+
         _repository.Delete(price);
 
         await _repository.SaveChangesAsync();

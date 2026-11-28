@@ -11,6 +11,10 @@ public class CargoAdminDetailDto
 
     public CargoStatus Status { get; set; }
 
+    public Guid OriginBranchId { get; set; }
+
+    public Guid DestinationBranchId { get; set; }
+
     public string OriginBranchName { get; set; } = string.Empty;
 
     public string DestinationBranchName { get; set; } = string.Empty;
