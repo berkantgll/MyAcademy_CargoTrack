@@ -33,6 +33,12 @@ builder.Services.AddScoped(
     typeof(IRepository<>),
     typeof(GenericRepository<>));
 
+
+builder.Services.AddScoped<
+    ICustomerAccountRepository,
+    CustomerAccountRepository>();
+
+
 // Cargo
 builder.Services.AddScoped<ICargoService, CargoService>();
 builder.Services.AddScoped<ICargoRepository, CargoRepository>();
@@ -109,6 +115,13 @@ builder.Services.AddScoped<IAddressService, AddressService>();
 builder.Services.AddScoped<IEmployeeService, EmployeeService>();
 builder.Services.AddScoped<ITransferCenterService, TransferCenterService>();
 builder.Services.AddScoped<IDeliveryService, DeliveryService>();
+builder.Services.AddScoped<IUserProfileService, UserProfileService>();
+
+builder.Services.AddScoped<
+    IAccountRegistrationService,
+    AccountRegistrationService>();
+
+
 
 // Cargo Search
 builder.Services.AddScoped<ICargoSearchRepository,CargoSearchRepository>();

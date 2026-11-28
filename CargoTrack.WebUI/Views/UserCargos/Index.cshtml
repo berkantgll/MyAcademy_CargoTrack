@@ -8,15 +8,29 @@
     var cargos = Model
         ?? new List<CargoTrack.DTO.CargoDtos.CargoListDto>();
 
-    var active = cargos.Count(x =>
-        x.Status != CargoStatus.Delivered &&
-        x.Status != CargoStatus.ReturnedToSender);
+    int totalCount = ViewBag.TotalCount is int count
+        ? count : cargos.Count;
 
-    var delivered = cargos.Count(x =>
-        x.Status == CargoStatus.Delivered);
+    int statsTotal = ViewBag.StatsTotal is int st
+        ? st : cargos.Count;
 
-    var returned = cargos.Count(x =>
-        x.Status == CargoStatus.ReturnedToSender);
+    int active = ViewBag.StatsActive is int sa
+        ? sa : 0;
+
+    int delivered = ViewBag.StatsDelivered is int sd
+        ? sd : 0;
+
+    int returned = ViewBag.StatsReturned is int sr
+        ? sr : 0;
+
+    int currentPage = ViewBag.CurrentPage is int page
+        ? page : 1;
+
+    int totalPages = ViewBag.TotalPages is int pages
+        ? pages : 1;
+
+    string search = ViewBag.Search as string ?? "";
+    string category = ViewBag.Category as string ?? "";
 
     string StatusName(CargoStatus status) => status switch
     {
@@ -45,6 +59,60 @@
 
 @await Html.PartialAsync("~/Views/Shared/_UserStyles.cshtml")
 
+<style>
+    .uc-filter-form {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 9px;
+    }
+
+    .uc-filter-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        min-height: 42px;
+        padding: 10px 15px;
+        border: 0;
+        border-radius: 9px;
+        background: #102b48;
+        color: white;
+        font-size: 12px;
+        font-weight: 800;
+        cursor: pointer;
+    }
+
+        .uc-filter-button:hover {
+            background: #204565;
+        }
+
+    .uc-reset-button {
+        display: inline-flex;
+        align-items: center;
+        min-height: 42px;
+        padding: 10px 13px;
+        border: 1px solid #e0e7f0;
+        border-radius: 9px;
+        background: white;
+        color: #59728e;
+        text-decoration: none;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .uc-filter-button .material-symbols-outlined {
+        font-size: 17px;
+    }
+
+    @@media(max-width:650px) {
+        .uc-filter-form,
+        .uc-filter-form .uc-input {
+            width: 100%;
+        }
+    }
+</style>
+
 <div class="uc-page">
 
     <div class="uc-heading">
@@ -56,27 +124,39 @@
             <h1>Kargolarım</h1>
 
             <p>
-                Gönderdiğiniz ve teslim alacağınız tüm kargoları takip edin.
+                Gönderdiğiniz ve teslim alacağınız tüm
+                kargoları takip edin.
             </p>
         </div>
 
         <a asp-controller="Dashboard"
            asp-action="Index"
            class="uc-button">
+
             <span class="material-symbols-outlined">
                 dashboard
             </span>
-            Genel Bakıșa Dön
+
+            Genel Bakışa Dön
         </a>
     </div>
 
+    <!-- GENEL İSTATİSTİKLER -->
     <div class="uc-stats">
 
         <div class="uc-stat featured">
             <div>
-                <div class="uc-stat-label">Toplam Kargo</div>
-                <div class="uc-stat-value">@cargos.Count</div>
-                <div class="uc-stat-note">Size ait gönderiler</div>
+                <div class="uc-stat-label">
+                    Toplam Kargo
+                </div>
+
+                <div class="uc-stat-value">
+                    @statsTotal
+                </div>
+
+                <div class="uc-stat-note">
+                    Hesabınızla ilişkili tüm gönderiler
+                </div>
             </div>
 
             <div class="uc-stat-icon">
@@ -88,9 +168,17 @@
 
         <div class="uc-stat">
             <div>
-                <div class="uc-stat-label">Aktif Gönderiler</div>
-                <div class="uc-stat-value">@active</div>
-                <div class="uc-stat-note">Henüz tamamlanmamış</div>
+                <div class="uc-stat-label">
+                    Aktif Gönderiler
+                </div>
+
+                <div class="uc-stat-value">
+                    @active
+                </div>
+
+                <div class="uc-stat-note">
+                    Tamamlanmamış tüm kargolarınız
+                </div>
             </div>
 
             <div class="uc-stat-icon">
@@ -102,9 +190,17 @@
 
         <div class="uc-stat">
             <div>
-                <div class="uc-stat-label">Teslim Edilen</div>
-                <div class="uc-stat-value">@delivered</div>
-                <div class="uc-stat-note">Başarıyla tamamlanan</div>
+                <div class="uc-stat-label">
+                    Teslim Edilen
+                </div>
+
+                <div class="uc-stat-value">
+                    @delivered
+                </div>
+
+                <div class="uc-stat-note">
+                    Başarıyla tamamlanan gönderiler
+                </div>
             </div>
 
             <div class="uc-stat-icon green">
@@ -116,9 +212,17 @@
 
         <div class="uc-stat">
             <div>
-                <div class="uc-stat-label">İade Edilen</div>
-                <div class="uc-stat-value">@returned</div>
-                <div class="uc-stat-note">Göndericiye iade edilen</div>
+                <div class="uc-stat-label">
+                    İade Edilen
+                </div>
+
+                <div class="uc-stat-value">
+                    @returned
+                </div>
+
+                <div class="uc-stat-note">
+                    Göndericiye iade edilenler
+                </div>
             </div>
 
             <div class="uc-stat-icon red">
@@ -129,40 +233,100 @@
         </div>
     </div>
 
+    <!-- KARGO LİSTESİ -->
     <div class="uc-card">
 
         <div class="uc-card-head">
             <div>
                 <h2>Gönderi Listesi</h2>
-                <p>Kargolarınızı arayın ve durumlarına göre filtreleyin.</p>
+
+                <p>
+                    Tüm kargolarınız arasında arama yapın
+                    ve durumlarına göre filtreleyin.
+                </p>
             </div>
 
-            <div class="uc-searchbar">
-                <input id="ucCargoSearch"
-                       type="search"
+            <!-- SQL ARAMA / FİLTRE FORMU -->
+            <form asp-controller="UserCargos"
+                  asp-action="Index"
+                  method="get"
+                  class="uc-filter-form">
+
+                <input type="search"
+                       name="search"
+                       value="@search"
                        class="uc-input"
-                       style="min-width:250px"
-                       placeholder="Takip numarası veya şube ara..." />
+                       style="min-width:230px"
+                       maxlength="100"
+                       placeholder="Takip numarası veya şube ara..."
+                       aria-label="Kargo ara" />
 
-                <select id="ucCargoStatus"
+                <select name="category"
                         class="uc-input"
-                        aria-label="Gönderi durumu">
-                    <option value="">Tüm Durumlar</option>
+                        aria-label="Kargo durumu">
 
-                    <option value="active">Aktif</option>
-                    <option value="delivered">Teslim Edilen</option>
-                    <option value="returned">İade Edilen</option>
+                    <option value="">
+                        Tüm Durumlar
+                    </option>
+
+                    <option value="active"
+                            selected="@(category == "active")">
+                        Aktif
+                    </option>
+
+                    <option value="delivered"
+                            selected="@(category == "delivered")">
+                        Teslim Edilen
+                    </option>
+
+                    <option value="returned"
+                            selected="@(category == "returned")">
+                        İade Edilen
+                    </option>
                 </select>
-            </div>
+
+                <button type="submit"
+                        class="uc-filter-button">
+
+                    <span class="material-symbols-outlined">
+                        search
+                    </span>
+
+                    Ara
+                </button>
+
+                @if (!string.IsNullOrWhiteSpace(search) ||
+                     !string.IsNullOrWhiteSpace(category))
+                {
+                    <a asp-controller="UserCargos"
+                       asp-action="Index"
+                       class="uc-reset-button">
+                        Temizle
+                    </a>
+                }
+            </form>
         </div>
 
         @if (!cargos.Any())
         {
             <div class="uc-empty">
                 <span class="material-symbols-outlined">
-                    inventory_2
+                    search_off
                 </span>
-                Henüz size ait kargo bulunmuyor.
+
+                @if (!string.IsNullOrWhiteSpace(search) ||
+                     !string.IsNullOrWhiteSpace(category))
+                {
+                    <span>
+                        Arama kriterlerine uygun kargo bulunamadı.
+                    </span>
+                }
+                else
+                {
+                    <span>
+                        Henüz size ait kayıtlı kargo bulunmuyor.
+                    </span>
+                }
             </div>
         }
         else
@@ -176,24 +340,22 @@
                             <th>GÜZERGÂH</th>
                             <th>GÖNDERİ TİPİ</th>
                             <th>GÜNCEL DURUM</th>
-                            <th>TARİH</th>
+                            <th>OLUŞTURULMA</th>
                             <th>İŞLEMLER</th>
                         </tr>
                     </thead>
 
                     <tbody>
-                        @foreach (var cargo in cargos.OrderByDescending(x => x.CreatedDate))
+                        @foreach (var cargo in cargos)
                         {
-                            var category = cargo.Status switch
+                            var typeText = cargo.Type.ToString() switch
                             {
-                                CargoStatus.Delivered => "delivered",
-                                CargoStatus.ReturnedToSender => "returned",
-                                _ => "active"
+                                "Standard" => "Standart",
+                                "Urgent" => "Acil",
+                                _ => cargo.Type.ToString()
                             };
 
-                            <tr class="uc-cargo-row"
-                                data-category="@category">
-
+                            <tr>
                                 <td>
                                     <a asp-controller="UserCargos"
                                        asp-action="Details"
@@ -215,7 +377,9 @@
                                     </div>
                                 </td>
 
-                                <td>@cargo.Type</td>
+                                <td>
+                                    @typeText
+                                </td>
 
                                 <td>
                                     <span class="uc-status @StatusClass(cargo.Status)">
@@ -232,92 +396,48 @@
                                        asp-action="Details"
                                        asp-route-id="@cargo.Id"
                                        class="uc-button">
+
                                         <span class="material-symbols-outlined">
                                             visibility
                                         </span>
+
                                         Detay
                                     </a>
                                 </td>
                             </tr>
                         }
-
-                        <tr id="ucNoResult" style="display:none">
-                            <td colspan="6" class="uc-empty">
-                                <span class="material-symbols-outlined">
-                                    search_off
-                                </span>
-                                Aramanızla eşleşen gönderi bulunamadı.
-                            </td>
-                        </tr>
                     </tbody>
+
                 </table>
             </div>
         }
 
         <div class="uc-footer">
-            <span id="ucCargoCount">
-                @cargos.Count / @cargos.Count gönderi gösteriliyor
+            <span>
+                Filtreye uygun toplam @totalCount kargo
             </span>
-            <span>CargoTrack · Kargolarım</span>
+
+            <span>
+                Sayfa @currentPage / @totalPages
+            </span>
         </div>
+
+        @await Html.PartialAsync(
+            "~/Views/Shared/_CargoPagination.cshtml")
     </div>
 
+    <!-- BİLGİLENDİRME -->
     <div class="uc-info">
         <span class="material-symbols-outlined">
             verified_user
         </span>
+
         <div>
             Bu ekranda yalnızca müşteri hesabınızla ilişkili
-            gönderiler görüntülenir. Kargo detaylarını ve hareket
-            geçmişini takip numarasına tıklayarak inceleyebilirsiniz.
+            gönderiler görüntülenir. Arama ve filtreleme tüm
+            kayıtlarınız üzerinde sunucu tarafında gerçekleştirilir.
+            Kargo detaylarına takip numarasından ulaşabilirsiniz.
         </div>
     </div>
+
 </div>
-
-<script>
-    (function() {
-        const search = document.getElementById("ucCargoSearch");
-        const status = document.getElementById("ucCargoStatus");
-        const rows = Array.from(
-            document.querySelectorAll(".uc-cargo-row")
-        );
-        const noResult = document.getElementById("ucNoResult");
-        const count = document.getElementById("ucCargoCount");
-
-        function filterCargos() {
-            const query = search.value
-                .trim()
-                .toLocaleLowerCase("tr-TR");
-
-            const category = status.value;
-            let visible = 0;
-
-            rows.forEach(row => {
-                const matchesText = row.textContent
-                    .toLocaleLowerCase("tr-TR")
-                    .includes(query);
-
-                const matchesCategory =
-                    !category || row.dataset.category === category;
-
-                const show = matchesText && matchesCategory;
-
-                row.style.display = show ? "" : "none";
-
-                if (show) visible++;
-            });
-
-            if (noResult) {
-                noResult.style.display =
-                    rows.length > 0 && visible === 0 ? "" : "none";
-            }
-
-            count.textContent =
-                visible + " / " + rows.length +
-                " gönderi gösteriliyor";
-        }
-
-        search.addEventListener("input", filterCargos);
-        status.addEventListener("change", filterCargos);
-    })();
-</script>

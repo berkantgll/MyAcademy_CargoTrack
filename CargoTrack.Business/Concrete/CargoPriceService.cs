@@ -5,62 +5,60 @@ using CargoTrack.DTO.CargoPriceDtos;
 using CargoTrack.Entity.Entities;
 using FluentValidation;
 using Mapster;
+using System.Text.Json;
 
 namespace CargoTrack.Business.Concrete;
 
 public class CargoPriceService : ICargoPriceService
 {
     private readonly IRepository<CargoPrice> _repository;
+    private readonly IRepository<AuditLog> _auditRepository;
+    private readonly ICurrentUserContext _currentUser;
     private readonly IValidator<CargoPriceDto> _validator;
 
     public CargoPriceService(
         IRepository<CargoPrice> repository,
+        IRepository<AuditLog> auditRepository,
+        ICurrentUserContext currentUser,
         IValidator<CargoPriceDto> validator)
     {
         _repository = repository;
+        _auditRepository = auditRepository;
+        _currentUser = currentUser;
         _validator = validator;
     }
 
-    // Tüm fiyat tarifelerini getir
     public async Task<List<CargoPriceDto>> GetAllAsync()
     {
         var prices = await _repository.GetAllAsync();
-
         return prices.Adapt<List<CargoPriceDto>>();
     }
 
-    // ID ile tarife getir
     public async Task<CargoPriceDto?> GetByIdAsync(Guid id)
     {
         if (id == Guid.Empty)
             return null;
 
         var price = await _repository.GetByIdAsync(id);
-
         return price?.Adapt<CargoPriceDto>();
     }
 
-    // Fiyat tarifesi oluştur veya güncelle
     public async Task<Guid> SaveAsync(CargoPriceDto dto)
     {
-        if (dto == null)
-            throw new ArgumentNullException(nameof(dto));
+        ArgumentNullException.ThrowIfNull(dto);
 
-        // DTO kuralları
-        var result = await _validator.ValidateAsync(dto);
+        var validation = await _validator.ValidateAsync(dto);
 
-        if (!result.IsValid)
+        if (!validation.IsValid)
         {
             throw new ArgumentException(
                 string.Join(" ",
-                    result.Errors.Select(x => x.ErrorMessage)));
+                    validation.Errors.Select(x => x.ErrorMessage)));
         }
 
         string origin = dto.OriginCity.Trim();
         string destination = dto.DestinationCity.Trim();
 
-        // İş kuralı: Aynı güzergâh + gönderi tipi
-        // için birden fazla tarife oluşturulamaz.
         var prices = await _repository.GetAllAsync();
 
         bool duplicate = prices.Any(x =>
@@ -82,9 +80,12 @@ public class CargoPriceService : ICargoPriceService
                 "fiyat tarifesi zaten mevcut.");
         }
 
-        CargoPrice price;
+        bool isNew = dto.Id == Guid.Empty;
 
-        if (dto.Id == Guid.Empty)
+        CargoPrice price;
+        string? oldValues = null;
+
+        if (isNew)
         {
             price = new CargoPrice
             {
@@ -99,28 +100,30 @@ public class CargoPriceService : ICargoPriceService
                 ?? throw new InvalidOperationException(
                     "Fiyat tarifesi bulunamadı.");
 
+            oldValues = Snapshot(price);
             price.UpdatedDate = DateTime.UtcNow;
         }
 
         price.OriginCity = origin;
         price.DestinationCity = destination;
         price.Type = dto.Type;
-
         price.BasePrice = dto.BasePrice;
         price.PricePerUnit = dto.PricePerUnit;
-
         price.SpecialPackagingFee = dto.SpecialPackagingFee;
         price.GiftWrappingFee = dto.GiftWrappingFee;
         price.InsuranceFee = dto.InsuranceFee;
-
         price.IsActive = dto.IsActive;
+
+        AddAudit(
+            price,
+            isNew ? "Create" : "Update",
+            oldValues);
 
         await _repository.SaveChangesAsync();
 
         return price.Id;
     }
 
-    // Fiyat tarifesini soft delete ile sil
     public async Task<bool> DeleteAsync(Guid id)
     {
         if (id == Guid.Empty)
@@ -131,12 +134,54 @@ public class CargoPriceService : ICargoPriceService
         if (price == null)
             return false;
 
-        price.UpdatedDate = DateTime.UtcNow;
+        string oldValues = Snapshot(price);
 
+        price.UpdatedDate = DateTime.UtcNow;
         _repository.Delete(price);
+
+        AddAudit(price, "Delete", oldValues);
 
         await _repository.SaveChangesAsync();
 
         return true;
+    }
+
+    private static string Snapshot(CargoPrice price)
+    {
+        return JsonSerializer.Serialize(new
+        {
+            price.OriginCity,
+            price.DestinationCity,
+            Type = price.Type.ToString(),
+            price.BasePrice,
+            price.PricePerUnit,
+            price.SpecialPackagingFee,
+            price.GiftWrappingFee,
+            price.InsuranceFee,
+            price.IsActive,
+            price.IsDeleted
+        });
+    }
+
+    private void AddAudit(
+        CargoPrice price,
+        string actionType,
+        string? oldValues)
+    {
+        var now = DateTime.UtcNow;
+
+        _auditRepository.Add(new AuditLog
+        {
+            CreatedDate = now,
+            ActionDate = now,
+            EntityName = nameof(CargoPrice),
+            EntityId = price.Id,
+            ActionType = actionType,
+            PerformedBy = _currentUser.UserName,
+            Description =
+                $"Fiyat tarifesi için {actionType} işlemi.",
+            OldValues = oldValues,
+            NewValues = Snapshot(price)
+        });
     }
 }

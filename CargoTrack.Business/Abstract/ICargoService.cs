@@ -30,4 +30,34 @@ public interface ICargoService
     Task<UserCargoDetailDto?> GetUserCargoDetailsAsync(
     Guid customerId,
     Guid cargoId);
+
+    Task<(List<CargoListDto> Items, int TotalCount)> GetCustomerPageAsync(
+        Guid customerId, int page, int pageSize);
+
+    Task<(List<CargoListDto> Items, int TotalCount)> GetBranchPageAsync(
+        Guid branchId, int page, int pageSize);
+
+
+    Task<(List<CargoListDto> Items, int TotalCount)>
+        SearchCustomerPageAsync(
+            Guid customerId,
+            string? search,
+            string? category,
+            int page,
+            int pageSize);
+
+    Task<(int Total, int Active, int Delivered, int Returned)>
+        GetCustomerStatsAsync(Guid customerId);
+
+    Task<(List<CargoListDto> Items, int TotalCount)> SearchBranchPageAsync(
+        Guid branchId,
+        string? search,
+        int? status,
+        string? type,
+        int page,
+        int pageSize);
+
+    Task<(int Total, int Active, int Delivered, int Problems)>
+        GetBranchStatsAsync(Guid branchId);
+
 }

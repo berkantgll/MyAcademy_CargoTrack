@@ -20,6 +20,9 @@ public class AdminReportSnapshot
     public List<ReportBranchRow> TopDeliveringBranches { get; set; } = new();
     public List<ReportDayRow> Last7Days { get; set; } = new();
     public List<ReportEmployeeRow> EmployeePerformance { get; set; } = new();
+
+    public List<ReportBranchPerformanceRow> BranchPerformance { get; set; }
+        = new();
 }
 
 public class ReportStatusRow
@@ -45,4 +48,15 @@ public class ReportEmployeeRow
     public string EmployeeName { get; set; } = string.Empty;
     public int DeliveredCount { get; set; }
     public int FailedCount { get; set; }
+    public int TodayMovementCount { get; set; }
+}
+
+public class ReportBranchPerformanceRow
+{
+    public string BranchName { get; set; } = string.Empty;
+    public int TotalCargos { get; set; }
+    public int DeliveredCount { get; set; }
+    public int ReturnedCount { get; set; }
+    public int DelayedCount { get; set; }
+    public int TodayMovementCount { get; set; }
 }

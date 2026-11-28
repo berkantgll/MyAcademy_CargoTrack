@@ -1,0 +1,204 @@
+﻿@model CargoTrack.DTO.ReportDtos.AdminReportDto
+
+<style>
+    .brp-section {
+        margin-top: 28px;
+    }
+
+        .brp-section h2 {
+            font-size: 19px;
+            color: #10233b;
+            font-weight: 800;
+            margin: 0 0 7px;
+        }
+
+        .brp-section p {
+            color: #8291a5;
+            font-size: 12px;
+            line-height: 1.6;
+            margin-bottom: 16px;
+        }
+
+    .brp-table-wrap {
+        overflow-x: auto;
+        background: #fff;
+        border: 1px solid #e3eaf3;
+        border-radius: 16px;
+    }
+
+    .brp-table {
+        width: 100%;
+        min-width: 800px;
+        border-collapse: collapse;
+    }
+
+        .brp-table th {
+            padding: 15px;
+            text-align: left;
+            background: #f7f9fc;
+            color: #8193aa;
+            font-size: 11px;
+            white-space: nowrap;
+        }
+
+        .brp-table td {
+            padding: 15px;
+            border-top: 1px solid #edf1f6;
+            color: #36536f;
+            font-size: 12px;
+        }
+
+    .brp-name {
+        font-weight: 800;
+        color: #173a5d;
+    }
+
+    .brp-value {
+        font-weight: 800;
+    }
+
+    .brp-danger {
+        color: #cf4550;
+    }
+
+    .brp-success {
+        color: #128760;
+    }
+
+    .brp-empty {
+        padding: 28px;
+        text-align: center;
+        color: #8193aa;
+    }
+</style>
+
+<div class="brp-section">
+    <h2>Şube Bazlı Operasyon Performansı</h2>
+    <p>
+        Kargo sonuçları varış şubesine göre hesaplanır.
+        Günlük işlem sayısı, ilgili şubede bugün kaydedilen
+        hareketleri gösterir (UTC).
+    </p>
+
+    <div class="brp-table-wrap">
+        <table class="brp-table">
+            <thead>
+                <tr>
+                    <th>ŞUBE</th>
+                    <th>TOPLAM KARGO</th>
+                    <th>TESLİM EDİLEN</th>
+                    <th>İADE</th>
+                    <th>GECİKEN</th>
+                    <th>BUGÜNKÜ İŞLEM</th>
+                    <th>BAŞARI ORANI</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var branch in Model.BranchPerformance)
+                {
+                    <tr>
+                        <td class="brp-name">@branch.BranchName</td>
+                        <td class="brp-value">@branch.TotalCargos</td>
+                        <td class="brp-success">@branch.DeliveredCount</td>
+                        <td>@branch.ReturnedCount</td>
+                        <td class="brp-danger">@branch.DelayedCount</td>
+                        <td class="brp-value">@branch.TodayMovementCount</td>
+                        <td class="brp-success">
+                            @branch.SuccessRate.ToString("N1")%
+                        </td>
+                    </tr>
+                }
+
+                @if (!Model.BranchPerformance.Any())
+                {
+                    <tr>
+                        <td colspan="7" class="brp-empty">
+                            Henüz şube performans verisi bulunmuyor.
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="brp-section">
+    <h2>En Fazla Geciken Kargoya Sahip Şubeler</h2>
+    <p>
+        Tahmini teslim tarihi geçmiş, henüz teslim veya
+        iade ile tamamlanmamış gönderiler.
+    </p>
+
+    <div class="brp-table-wrap">
+        <table class="brp-table">
+            <thead>
+                <tr>
+                    <th>ŞUBE</th>
+                    <th>GECİKEN KARGO SAYISI</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var branch in Model.BranchPerformance
+                    .Where(x => x.DelayedCount > 0)
+                    .OrderByDescending(x => x.DelayedCount)
+                    .Take(5))
+                {
+                    <tr>
+                        <td class="brp-name">@branch.BranchName</td>
+                        <td class="brp-danger">@branch.DelayedCount</td>
+                    </tr>
+                }
+
+                @if (!Model.BranchPerformance.Any(x => x.DelayedCount > 0))
+                {
+                    <tr>
+                        <td colspan="2" class="brp-empty">
+                            Geciken kargo bulunmuyor.
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="brp-section">
+    <h2>Personel Günlük İşlem Hacmi</h2>
+    <p>
+        Bugün personel tarafından kaydedilen operasyonel
+        hareketler, başarılı teslimatlar ve başarısız denemeler.
+    </p>
+
+    <div class="brp-table-wrap">
+        <table class="brp-table">
+            <thead>
+                <tr>
+                    <th>PERSONEL</th>
+                    <th>BUGÜNKÜ İŞLEM</th>
+                    <th>TOPLAM TESLİMAT</th>
+                    <th>BAŞARISIZ DENEME</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var employee in Model.EmployeePerformance)
+                {
+                    <tr>
+                        <td class="brp-name">@employee.EmployeeName</td>
+                        <td class="brp-value">@employee.TodayMovementCount</td>
+                        <td class="brp-success">@employee.DeliveredCount</td>
+                        <td class="brp-danger">@employee.FailedCount</td>
+                    </tr>
+                }
+
+                @if (!Model.EmployeePerformance.Any())
+                {
+                    <tr>
+                        <td colspan="4" class="brp-empty">
+                            Personel işlem kaydı bulunmuyor.
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

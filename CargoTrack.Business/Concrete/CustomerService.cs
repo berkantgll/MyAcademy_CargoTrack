@@ -11,17 +11,22 @@ namespace CargoTrack.Business.Concrete;
 public class CustomerService : ICustomerService
 {
     private readonly IRepository<Customer> _repository;
+    private readonly IRepository<AuditLog> _auditRepository;
+    private readonly ICurrentUserContext _currentUser;
     private readonly IValidator<CustomerDto> _validator;
 
     public CustomerService(
         IRepository<Customer> repository,
+        IRepository<AuditLog> auditRepository,
+        ICurrentUserContext currentUser,
         IValidator<CustomerDto> validator)
     {
         _repository = repository;
+        _auditRepository = auditRepository;
+        _currentUser = currentUser;
         _validator = validator;
     }
 
-    // Bütün müşterileri getir
     public async Task<List<CustomerDto>> GetAllAsync()
     {
         var customers = await _repository.GetAllAsync();
@@ -29,49 +34,76 @@ public class CustomerService : ICustomerService
         return customers.Adapt<List<CustomerDto>>();
     }
 
-    // ID ile müşteri bul
     public async Task<CustomerDto?> GetByIdAsync(Guid id)
     {
-        var customer = await _repository.GetByIdAsync(id);
-
-        if (customer == null)
+        if (id == Guid.Empty)
             return null;
 
-        return customer.Adapt<CustomerDto>();
+        var customer = await _repository.GetByIdAsync(id);
+
+        return customer?.Adapt<CustomerDto>();
     }
 
-    // Müşteri oluştur veya güncelle
     public async Task<Guid> SaveAsync(CustomerDto dto)
     {
-        // DTO doğrulaması
-        var validationResult = await _validator.ValidateAsync(dto);
+        ArgumentNullException.ThrowIfNull(dto);
 
-        if (!validationResult.IsValid)
+        // FluentValidation
+        var validation = await _validator.ValidateAsync(dto);
+
+        if (!validation.IsValid)
         {
             throw new ArgumentException(
                 string.Join(" ",
-                    validationResult.Errors
-                        .Select(x => x.ErrorMessage)));
+                    validation.Errors.Select(x => x.ErrorMessage)));
         }
 
-        Customer customer;
+        bool isNew = dto.Id == Guid.Empty;
 
-        if (dto.Id == Guid.Empty)
+        Customer customer;
+        string description;
+
+        if (isNew)
         {
-            // Yeni müşteri
             customer = new Customer
             {
                 CreatedDate = DateTime.UtcNow
             };
 
             _repository.Add(customer);
+
+            description = "Yeni müşteri kaydı oluşturuldu.";
         }
         else
         {
-            // Mevcut müşteriyi bul
             customer = await _repository.GetByIdAsync(dto.Id)
                 ?? throw new InvalidOperationException(
                     "Müşteri bulunamadı.");
+
+            // Audit Log içerisinde kişisel bilgileri saklamıyoruz.
+            // Yalnızca değişen alanların adlarını kaydediyoruz.
+            var changedFields = new List<string>();
+
+            if (customer.FirstName != dto.FirstName.Trim())
+                changedFields.Add(nameof(Customer.FirstName));
+
+            if (customer.LastName != dto.LastName.Trim())
+                changedFields.Add(nameof(Customer.LastName));
+
+            if (customer.PhoneNumber != dto.PhoneNumber.Trim())
+                changedFields.Add(nameof(Customer.PhoneNumber));
+
+            var newEmail = string.IsNullOrWhiteSpace(dto.Email)
+                ? null
+                : dto.Email.Trim();
+
+            if (customer.Email != newEmail)
+                changedFields.Add(nameof(Customer.Email));
+
+            description = changedFields.Count == 0
+                ? "Müşteri kaydı değişiklik olmadan kaydedildi."
+                : "Müşteri alanları güncellendi: " +
+                  string.Join(", ", changedFields);
 
             customer.UpdatedDate = DateTime.UtcNow;
         }
@@ -84,14 +116,22 @@ public class CustomerService : ICustomerService
             ? null
             : dto.Email.Trim();
 
+        AddAudit(
+            customer,
+            isNew ? "Create" : "Update",
+            description);
+
+        // Müşteri ve AuditLog aynı DbContext üzerinden kaydedilir.
         await _repository.SaveChangesAsync();
 
         return customer.Id;
     }
 
-    // Müşteriyi soft delete ile sil
     public async Task<bool> DeleteAsync(Guid id)
     {
+        if (id == Guid.Empty)
+            return false;
+
         var customer = await _repository.GetByIdAsync(id);
 
         if (customer == null)
@@ -99,10 +139,45 @@ public class CustomerService : ICustomerService
 
         customer.UpdatedDate = DateTime.UtcNow;
 
+        // Mevcut GenericRepository soft delete davranışı
         _repository.Delete(customer);
+
+        AddAudit(
+            customer,
+            "Delete",
+            "Müşteri kaydı soft delete ile silindi.");
 
         await _repository.SaveChangesAsync();
 
         return true;
+    }
+
+    private void AddAudit(
+        Customer customer,
+        string actionType,
+        string description)
+    {
+        var now = DateTime.UtcNow;
+
+        var audit = new AuditLog
+        {
+            CreatedDate = now,
+            ActionDate = now,
+
+            EntityName = nameof(Customer),
+            EntityId = customer.Id,
+
+            ActionType = actionType,
+            PerformedBy = _currentUser.UserName,
+
+            Description = description,
+
+            // Telefon, e-posta ve ad-soyad gibi
+            // kişisel bilgiler audit kaydına yazılmaz.
+            OldValues = null,
+            NewValues = null
+        };
+
+        _auditRepository.Add(audit);
     }
 }

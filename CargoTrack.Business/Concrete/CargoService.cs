@@ -736,4 +736,99 @@ public class CargoService : ICargoService
         };
     }
 
+    public async Task<(List<CargoListDto> Items, int TotalCount)>
+        GetCustomerPageAsync(Guid customerId, int page, int pageSize)
+    {
+        var result = await _cargoRepository.GetCustomerPageAsync(
+            customerId, page, pageSize);
+
+        return (
+            result.Items.Adapt<List<CargoListDto>>(),
+            result.TotalCount
+        );
+    }
+
+    public async Task<(List<CargoListDto> Items, int TotalCount)>
+        GetBranchPageAsync(Guid branchId, int page, int pageSize)
+    {
+        var result = await _cargoRepository.GetBranchPageAsync(
+            branchId, page, pageSize);
+
+        return (
+            result.Items.Adapt<List<CargoListDto>>(),
+            result.TotalCount
+        );
+    }
+
+
+    public async Task<(List<CargoListDto> Items, int TotalCount)>
+        SearchCustomerPageAsync(
+            Guid customerId,
+            string? search,
+            string? category,
+            int page,
+            int pageSize)
+    {
+        if (customerId == Guid.Empty)
+        {
+            return (new List<CargoListDto>(), 0);
+        }
+
+        var result = await _cargoRepository
+            .SearchCustomerPageAsync(
+                customerId,
+                search,
+                category,
+                page,
+                pageSize);
+
+        return (
+            result.Items.Adapt<List<CargoListDto>>(),
+            result.TotalCount
+        );
+    }
+
+    public Task<(int Total, int Active, int Delivered, int Returned)>
+        GetCustomerStatsAsync(Guid customerId)
+    {
+        return _cargoRepository.GetCustomerStatsAsync(customerId);
+    }
+
+
+    public async Task<(List<CargoListDto> Items, int TotalCount)>
+        SearchBranchPageAsync(
+            Guid branchId,
+            string? search,
+            int? status,
+            string? type,
+            int page,
+            int pageSize)
+    {
+        if (branchId == Guid.Empty)
+        {
+            return (new List<CargoListDto>(), 0);
+        }
+
+        var result = await _cargoRepository
+            .SearchBranchPageAsync(
+                branchId,
+                search,
+                status,
+                type,
+                page,
+                pageSize);
+
+        return (
+            result.Items.Adapt<List<CargoListDto>>(),
+            result.TotalCount
+        );
+    }
+
+    public Task<(int Total, int Active, int Delivered, int Problems)>
+        GetBranchStatsAsync(Guid branchId)
+    {
+        return _cargoRepository.GetBranchStatsAsync(branchId);
+    }
+
+
 }

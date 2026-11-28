@@ -5,24 +5,27 @@
     Layout = "~/Views/Shared/_PanelLayout.cshtml";
     ViewData["Title"] = "Şube Kargoları";
 
-    var cargos = Model ?? new List<CargoTrack.DTO.CargoDtos.CargoListDto>();
+    var cargos = Model
+        ?? new List<CargoTrack.DTO.CargoDtos.CargoListDto>();
 
-    var total = cargos.Count;
+    int totalCount = ViewBag.TotalCount is int tc
+        ? tc : cargos.Count;
 
-    var active = cargos.Count(x =>
-        x.Status != CargoStatus.Delivered &&
-        x.Status != CargoStatus.ReturnedToSender);
+    int statsTotal = ViewBag.StatsTotal is int st
+        ? st : cargos.Count;
 
-    var delivered = cargos.Count(x =>
-        x.Status == CargoStatus.Delivered);
+    int active = ViewBag.StatsActive is int sa ? sa : 0;
+    int delivered = ViewBag.StatsDelivered is int sd ? sd : 0;
+    int problems = ViewBag.StatsProblems is int sp ? sp : 0;
 
-    var problems = cargos.Count(x =>
-        x.Status == CargoStatus.DeliveryFailed ||
-        x.Status == CargoStatus.ReturnInProgress);
+    int currentPage = ViewBag.CurrentPage is int cp ? cp : 1;
+    int totalPages = ViewBag.TotalPages is int tp ? tp : 1;
 
-    var completed = cargos.Count(x =>
-        x.Status == CargoStatus.Delivered ||
-        x.Status == CargoStatus.ReturnedToSender);
+    string search = ViewBag.Search as string ?? "";
+    string type = ViewBag.FilterType as string ?? "";
+
+    int? selectedStatus = ViewBag.FilterStatus is int statusValue
+        ? statusValue : null;
 
     var statuses = new Dictionary<CargoStatus, string>
     {
@@ -41,7 +44,7 @@
 <style>
     .mc-page {
         color: #10233b;
-        padding-bottom: 30px;
+        padding: 16px 0 35px;
     }
 
     .mc-header {
@@ -50,7 +53,7 @@
         align-items: center;
         flex-wrap: wrap;
         gap: 18px;
-        margin: 18px 0 27px;
+        margin-bottom: 27px;
     }
 
     .mc-eyebrow {
@@ -72,35 +75,30 @@
         color: #8596aa;
         font-size: 13px;
         margin: 0;
+        line-height: 1.7;
     }
 
-    .mc-btn {
+    .mc-btn, .mc-action {
         display: inline-flex;
-        align-items: center;
         justify-content: center;
+        align-items: center;
         gap: 8px;
-        text-decoration: none;
-        border: 1px solid #dce5ef;
-        border-radius: 10px;
-        padding: 12px 17px;
+        padding: 11px 15px;
         background: #fff;
-        color: #183a5c;
+        color: #31577e;
+        border: 1px solid #e0e7f0;
+        border-radius: 9px;
+        text-decoration: none;
         font-size: 12px;
         font-weight: 800;
-        cursor: pointer;
-        transition: .2s;
+        white-space: nowrap;
     }
 
-        .mc-btn:hover {
-            background: #f2f6fb;
-            color: #183a5c;
+        .mc-btn:hover, .mc-action:hover {
+            background: #fff3e2;
+            color: #d67b00;
+            border-color: #ffdfb0;
         }
-
-        .mc-btn .material-symbols-outlined {
-            font-size: 19px;
-        }
-
-    /* İSTATİSTİKLER */
 
     .mc-stats {
         display: grid;
@@ -117,12 +115,13 @@
         background: #fff;
         border: 1px solid #e2e9f2;
         border-radius: 16px;
+        min-width: 0;
     }
 
         .mc-stat.featured {
             background: linear-gradient(135deg,#0b1c30,#1b3959);
-            color: #fff;
             border-color: #0b1c30;
+            color: #fff;
         }
 
     .mc-stat-label {
@@ -155,10 +154,10 @@
     }
 
     .mc-stat-icon {
-        display: grid;
-        place-items: center;
         width: 43px;
         height: 43px;
+        display: grid;
+        place-items: center;
         flex-shrink: 0;
         border-radius: 12px;
         background: #edf3fa;
@@ -185,12 +184,6 @@
         color: #ff9d23;
     }
 
-    .mc-stat-icon .material-symbols-outlined {
-        font-size: 22px;
-    }
-
-    /* TABLO */
-
     .mc-card {
         overflow: hidden;
         background: #fff;
@@ -208,32 +201,33 @@
     }
 
         .mc-card-header h2 {
+            margin: 0 0 6px;
             font-size: 17px;
             font-weight: 800;
-            margin: 0 0 6px;
         }
 
         .mc-card-header p {
-            font-size: 12px;
-            color: #899bb0;
             margin: 0;
+            color: #899bb0;
+            font-size: 12px;
         }
 
     .mc-filters {
         display: flex;
+        align-items: center;
         gap: 9px;
         flex-wrap: wrap;
     }
 
     .mc-control {
+        min-height: 42px;
+        padding: 10px 13px;
         background: #fff;
         border: 1px solid #e0e7f0;
         border-radius: 9px;
         color: #344e68;
-        padding: 11px 13px;
         font-size: 12px;
         outline: none;
-        min-height: 42px;
     }
 
         .mc-control:focus {
@@ -242,7 +236,42 @@
         }
 
     .mc-search {
-        min-width: 245px;
+        min-width: 215px;
+    }
+
+    .mc-filter-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        min-height: 42px;
+        padding: 10px 15px;
+        background: #102b48;
+        border: 0;
+        border-radius: 9px;
+        color: #fff;
+        font-size: 12px;
+        font-weight: 800;
+        cursor: pointer;
+    }
+
+        .mc-filter-btn:hover {
+            background: #204565;
+        }
+
+    .mc-reset {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 42px;
+        padding: 10px 13px;
+        color: #59728e;
+        text-decoration: none;
+        background: #fff;
+        border: 1px solid #e0e7f0;
+        border-radius: 9px;
+        font-size: 12px;
+        font-weight: 700;
     }
 
     .mc-table-wrap {
@@ -251,7 +280,7 @@
 
     .mc-table {
         width: 100%;
-        min-width: 1050px;
+        min-width: 980px;
         border-collapse: collapse;
     }
 
@@ -265,15 +294,15 @@
             color: #8193aa;
             font-size: 10px;
             font-weight: 800;
-            letter-spacing: .8px;
-            white-space: nowrap;
+            letter-spacing: .7px;
             border-bottom: 1px solid #e8edf4;
+            white-space: nowrap;
         }
 
         .mc-table td {
             padding: 18px;
-            font-size: 12px;
             color: #435a75;
+            font-size: 12px;
             vertical-align: middle;
             border-bottom: 1px solid #edf1f6;
         }
@@ -285,7 +314,6 @@
     .mc-tracking {
         color: #17436c;
         font-weight: 800;
-        font-size: 12px;
         white-space: nowrap;
     }
 
@@ -303,6 +331,16 @@
             font-size: 17px;
         }
 
+    .mc-type {
+        display: inline-flex;
+        padding: 7px 10px;
+        border-radius: 8px;
+        background: #f0f5fa;
+        color: #45688e;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
     .mc-status {
         display: inline-flex;
         align-items: center;
@@ -315,6 +353,14 @@
         font-weight: 800;
         white-space: nowrap;
     }
+
+        .mc-status::before {
+            content: "";
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: currentColor;
+        }
 
         .mc-status.success {
             background: #e7f8ef;
@@ -331,52 +377,6 @@
             color: #c47a0c;
         }
 
-        .mc-status::before {
-            content: "";
-            width: 6px;
-            height: 6px;
-            border-radius: 50%;
-            background: currentColor;
-        }
-
-    .mc-type {
-        display: inline-flex;
-        align-items: center;
-        padding: 7px 10px;
-        border-radius: 8px;
-        background: #f0f5fa;
-        color: #45688e;
-        font-size: 11px;
-        font-weight: 700;
-    }
-
-    .mc-action {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 7px;
-        padding: 10px 13px;
-        border-radius: 9px;
-        border: 1px solid #e3eaf2;
-        background: #fff;
-        color: #31577e;
-        font-size: 11px;
-        font-weight: 800;
-        text-decoration: none;
-        white-space: nowrap;
-        transition: .2s;
-    }
-
-        .mc-action:hover {
-            background: #fff3e2;
-            color: #d67b00;
-            border-color: #ffdfb0;
-        }
-
-        .mc-action .material-symbols-outlined {
-            font-size: 17px;
-        }
-
     .mc-finished {
         display: inline-flex;
         align-items: center;
@@ -386,15 +386,12 @@
         font-weight: 700;
     }
 
-        .mc-finished .material-symbols-outlined {
-            font-size: 17px;
-        }
-
     .mc-footer {
         display: flex;
         justify-content: space-between;
         gap: 12px;
         padding: 18px 23px;
+        border-top: 1px solid #edf1f6;
         color: #8799ad;
         font-size: 11px;
     }
@@ -407,14 +404,14 @@
 
         .mc-empty .material-symbols-outlined {
             display: block;
-            font-size: 38px;
             margin-bottom: 12px;
+            font-size: 38px;
         }
 
     .mc-alert {
-        border-radius: 10px;
         padding: 14px 17px;
         margin-bottom: 20px;
+        border-radius: 10px;
         font-size: 13px;
         font-weight: 600;
     }
@@ -433,12 +430,12 @@
         display: flex;
         align-items: flex-start;
         gap: 10px;
+        margin-top: 20px;
+        padding: 16px;
         background: #edf3fa;
         color: #597798;
         border: 1px solid #e1e9f3;
         border-radius: 12px;
-        padding: 16px;
-        margin-top: 20px;
         font-size: 12px;
         line-height: 1.7;
     }
@@ -472,13 +469,10 @@
             display: none;
         }
 
-        .mc-header h1 {
-            font-size: 25px;
-        }
-
-        .mc-search,
         .mc-filters,
-        .mc-filters select {
+        .mc-filters .mc-control,
+        .mc-filter-btn,
+        .mc-reset {
             width: 100%;
         }
 
@@ -500,7 +494,8 @@
             <h1>Şube Kargoları</h1>
 
             <p class="mc-subtitle">
-                Şubenize bağlı gönderileri görüntüleyin ve kargo durumlarını yönetin.
+                Şubenize bağlı gönderileri görüntüleyin
+                ve kargo durumlarını yönetin.
             </p>
         </div>
 
@@ -529,15 +524,21 @@
         </div>
     }
 
-    <!-- İSTATİSTİK KARTLARI -->
+    <!-- İSTATİSTİKLER -->
     <div class="mc-stats">
 
         <div class="mc-stat featured">
             <div>
-                <div class="mc-stat-label">Toplam Kargo</div>
-                <div class="mc-stat-number">@total</div>
+                <div class="mc-stat-label">
+                    Toplam Şube Kargosu
+                </div>
+
+                <div class="mc-stat-number">
+                    @statsTotal
+                </div>
+
                 <div class="mc-stat-note">
-                    Şubeyle ilişkili gönderiler
+                    Şubeyle ilişkili bütün gönderiler
                 </div>
             </div>
 
@@ -550,10 +551,16 @@
 
         <div class="mc-stat">
             <div>
-                <div class="mc-stat-label">Devam Eden</div>
-                <div class="mc-stat-number">@active</div>
+                <div class="mc-stat-label">
+                    Devam Eden
+                </div>
+
+                <div class="mc-stat-number">
+                    @active
+                </div>
+
                 <div class="mc-stat-note">
-                    Operasyon süreci devam edenler
+                    Şubenin aktif gönderileri
                 </div>
             </div>
 
@@ -566,10 +573,16 @@
 
         <div class="mc-stat">
             <div>
-                <div class="mc-stat-label">Teslim Edilen</div>
-                <div class="mc-stat-number">@delivered</div>
+                <div class="mc-stat-label">
+                    Teslim Edilen
+                </div>
+
+                <div class="mc-stat-number">
+                    @delivered
+                </div>
+
                 <div class="mc-stat-note">
-                    Başarıyla tamamlanan teslimatlar
+                    Başarıyla tamamlanan gönderiler
                 </div>
             </div>
 
@@ -582,8 +595,14 @@
 
         <div class="mc-stat">
             <div>
-                <div class="mc-stat-label">Sorunlu / İade</div>
-                <div class="mc-stat-number">@problems</div>
+                <div class="mc-stat-label">
+                    Sorunlu / İade Sürecinde
+                </div>
+
+                <div class="mc-stat-number">
+                    @problems
+                </div>
+
                 <div class="mc-stat-note">
                     Operasyonel takip gerektirenler
                 </div>
@@ -595,7 +614,6 @@
                 </span>
             </div>
         </div>
-
     </div>
 
     <!-- KARGO LİSTESİ -->
@@ -604,39 +622,75 @@
         <div class="mc-card-header">
             <div>
                 <h2>Şube Gönderi Listesi</h2>
-                <p>Kargoları arayın, filtreleyin ve işlemleri yönetin.</p>
+                <p>
+                    Tüm şube kargolarında SQL üzerinden arama
+                    yapın ve sonuçları filtreleyin.
+                </p>
             </div>
 
-            <div class="mc-filters">
+            <form asp-controller="ManagerCargos"
+                  asp-action="Index"
+                  method="get"
+                  class="mc-filters">
 
                 <input type="search"
-                       id="mcSearch"
+                       name="search"
+                       value="@search"
+                       maxlength="100"
                        class="mc-control mc-search"
                        placeholder="Takip numarası veya şube ara..."
                        aria-label="Kargo ara" />
 
-                <select id="mcStatusFilter"
+                <select name="status"
                         class="mc-control"
-                        aria-label="Kargo durumuna göre filtrele">
+                        aria-label="Durum filtresi">
                     <option value="">Tüm Durumlar</option>
 
                     @foreach (var item in statuses)
                     {
-                        <option value="@((int)item.Key)">
+                        int value = (int)item.Key;
+
+                        <option value="@value"
+                                selected="@(selectedStatus == value)">
                             @item.Value
                         </option>
                     }
                 </select>
 
-                <select id="mcTypeFilter"
+                <select name="type"
                         class="mc-control"
-                        aria-label="Gönderi tipine göre filtrele">
+                        aria-label="Gönderi tipi filtresi">
                     <option value="">Tüm Gönderi Tipleri</option>
-                    <option value="Standard">Standart</option>
-                    <option value="Urgent">Acil</option>
+
+                    <option value="Standard"
+                            selected="@(type == "Standard")">
+                        Standart
+                    </option>
+
+                    <option value="Urgent"
+                            selected="@(type == "Urgent")">
+                        Acil
+                    </option>
                 </select>
 
-            </div>
+                <button type="submit" class="mc-filter-btn">
+                    <span class="material-symbols-outlined">
+                        search
+                    </span>
+                    Ara
+                </button>
+
+                @if (!string.IsNullOrWhiteSpace(search) ||
+                     selectedStatus.HasValue ||
+                     !string.IsNullOrWhiteSpace(type))
+                {
+                    <a asp-controller="ManagerCargos"
+                       asp-action="Index"
+                       class="mc-reset">
+                        Temizle
+                    </a>
+                }
+            </form>
         </div>
 
         <div class="mc-table-wrap">
@@ -653,43 +707,36 @@
                 </thead>
 
                 <tbody>
-
                     @foreach (var cargo in cargos)
                     {
-                        var isCompleted =
+                        bool isCompleted =
                             cargo.Status == CargoStatus.Delivered ||
                             cargo.Status == CargoStatus.ReturnedToSender;
 
-                        var statusText = statuses.TryGetValue(
-                            cargo.Status, out var translated)
-                                ? translated
-                                : cargo.Status.ToString();
+                        string statusText =
+                            statuses.TryGetValue(
+                                cargo.Status,
+                                out var translated)
+                                    ? translated
+                                    : cargo.Status.ToString();
 
-                        var statusClass = cargo.Status switch
+                        string statusClass = cargo.Status switch
                         {
                             CargoStatus.Delivered => "success",
-
                             CargoStatus.DeliveryFailed => "danger",
-
                             CargoStatus.ReturnInProgress => "warning",
-
                             CargoStatus.ReturnedToSender => "warning",
-
                             _ => ""
                         };
 
-                        var deliveryType = cargo.Type.ToString();
+                        string typeText = cargo.Type.ToString() switch
+                        {
+                            "Urgent" => "Acil",
+                            "Standard" => "Standart",
+                            _ => cargo.Type.ToString()
+                        };
 
-                        var typeText = deliveryType == "Urgent"
-                            ? "Acil"
-                            : deliveryType == "Standard"
-                                ? "Standart"
-                                : deliveryType;
-
-                        <tr class="mc-row"
-                            data-status="@((int)cargo.Status)"
-                            data-type="@deliveryType">
-
+                        <tr>
                             <td>
                                 <span class="mc-tracking">
                                     @cargo.TrackingNumber
@@ -699,11 +746,9 @@
                             <td>
                                 <div class="mc-route">
                                     @cargo.OriginBranchName
-
                                     <span class="material-symbols-outlined">
                                         arrow_forward
                                     </span>
-
                                     @cargo.DestinationBranchName
                                 </div>
                             </td>
@@ -731,11 +776,9 @@
                                        asp-action="Status"
                                        asp-route-id="@cargo.Id"
                                        class="mc-action">
-
                                         <span class="material-symbols-outlined">
                                             edit_square
                                         </span>
-
                                         Durumu Yönet
                                     </a>
                                 }
@@ -745,55 +788,55 @@
                                         <span class="material-symbols-outlined">
                                             check_circle
                                         </span>
-
                                         İşlem Tamamlandı
                                     </span>
                                 }
                             </td>
-
                         </tr>
                     }
 
-                    @if (total == 0)
+                    @if (!cargos.Any())
                     {
                         <tr>
                             <td colspan="6" class="mc-empty">
                                 <span class="material-symbols-outlined">
-                                    inventory_2
+                                    search_off
                                 </span>
 
-                                Şubenize ait kayıtlı kargo bulunmuyor.
+                                @if (!string.IsNullOrWhiteSpace(search) ||
+                                     selectedStatus.HasValue ||
+                                     !string.IsNullOrWhiteSpace(type))
+                                {
+                                    <span>
+                                        Arama kriterlerine uygun kargo bulunamadı.
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span>
+                                        Şubenize ait kayıtlı kargo bulunmuyor.
+                                    </span>
+                                }
                             </td>
                         </tr>
                     }
-
-                    <tr id="mcNoResults" hidden>
-                        <td colspan="6" class="mc-empty">
-                            <span class="material-symbols-outlined">
-                                search_off
-                            </span>
-
-                            Aramanızla eşleşen kargo bulunamadı.
-                        </td>
-                    </tr>
-
                 </tbody>
             </table>
         </div>
 
         <div class="mc-footer">
-            <span id="mcCount">
-                @total / @total kargo gösteriliyor
-            </span>
-
             <span>
-                CargoTrack · Şube Kargo Operasyonları
+                Filtreye uygun @totalCount kargo
+            </span>
+            <span>
+                Sayfa @currentPage / @totalPages
             </span>
         </div>
 
+        @await Html.PartialAsync(
+            "~/Views/Shared/_CargoPagination.cshtml")
     </div>
 
-    <!-- BİLGİLENDİRME -->
     <div class="mc-info">
         <span class="material-symbols-outlined">
             verified_user
@@ -801,82 +844,12 @@
 
         <div>
             Bu ekranda yalnızca bağlı olduğunuz şubeyle ilişkili
-            kargolar listelenir. Durum değişiklikleri sistemin
-            operasyon kurallarına göre doğrulanır.
-            Tamamlanan kargolarda durum değişikliği yapılamaz.
+            gönderiler görüntülenir. Arama, filtreleme ve sayfalama
+            SQL Server üzerinde gerçekleştirilir.
+
+            Kargo durumu değiştirilirken mevcut iş kuralları ve
+            şube yetkilendirmesi ayrıca kontrol edilir.
         </div>
     </div>
 
 </div>
-
-<script>
-    (function() {
-
-        const search = document.getElementById("mcSearch");
-        const statusFilter = document.getElementById("mcStatusFilter");
-        const typeFilter = document.getElementById("mcTypeFilter");
-
-        const rows = Array.from(
-            document.querySelectorAll(".mc-row")
-        );
-
-        const count = document.getElementById("mcCount");
-        const noResults = document.getElementById("mcNoResults");
-
-        function filterCargos() {
-
-            const query = search.value
-                .trim()
-                .toLocaleLowerCase("tr-TR");
-
-            const status = statusFilter.value;
-            const type = typeFilter.value;
-
-            let visible = 0;
-
-            rows.forEach(row => {
-
-                const text = row.textContent
-                    .toLocaleLowerCase("tr-TR");
-
-                const matchesSearch = text.includes(query);
-
-                const matchesStatus =
-                    !status || row.dataset.status === status;
-
-                const matchesType =
-                    !type || row.dataset.type === type;
-
-                const show =
-                    matchesSearch &&
-                    matchesStatus &&
-                    matchesType;
-
-                row.style.display = show ? "" : "none";
-
-                if (show) {
-                    visible++;
-                }
-            });
-
-            noResults.hidden =
-                rows.length === 0 || visible !== 0;
-
-            noResults.style.display =
-                rows.length > 0 && visible === 0
-                    ? ""
-                    : "none";
-
-            count.textContent =
-                visible + " / " + rows.length +
-                " kargo gösteriliyor";
-        }
-
-        search.addEventListener("input", filterCargos);
-
-        statusFilter.addEventListener("change", filterCargos);
-
-        typeFilter.addEventListener("change", filterCargos);
-
-    })();
-</script>

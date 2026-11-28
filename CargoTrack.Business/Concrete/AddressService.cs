@@ -12,56 +12,57 @@ public class AddressService : IAddressService
 {
     private readonly IRepository<Address> _repository;
     private readonly IRepository<Cargo> _cargoRepository;
+    private readonly IRepository<AuditLog> _auditRepository;
+    private readonly ICurrentUserContext _currentUser;
     private readonly IValidator<AddressDto> _validator;
 
     public AddressService(
         IRepository<Address> repository,
         IRepository<Cargo> cargoRepository,
+        IRepository<AuditLog> auditRepository,
+        ICurrentUserContext currentUser,
         IValidator<AddressDto> validator)
     {
         _repository = repository;
         _cargoRepository = cargoRepository;
+        _auditRepository = auditRepository;
+        _currentUser = currentUser;
         _validator = validator;
     }
 
-    // Tüm adresleri listele
     public async Task<List<AddressDto>> GetAllAsync()
     {
         var addresses = await _repository.GetAllAsync();
-
         return addresses.Adapt<List<AddressDto>>();
     }
 
-    // ID ile adres getir
     public async Task<AddressDto?> GetByIdAsync(Guid id)
     {
         if (id == Guid.Empty)
             return null;
 
         var address = await _repository.GetByIdAsync(id);
-
         return address?.Adapt<AddressDto>();
     }
 
-    // Adres oluştur veya güncelle
     public async Task<Guid> SaveAsync(AddressDto dto)
     {
-        if (dto == null)
-            throw new ArgumentNullException(nameof(dto));
+        ArgumentNullException.ThrowIfNull(dto);
 
-        // FluentValidation
-        var result = await _validator.ValidateAsync(dto);
+        var validation = await _validator.ValidateAsync(dto);
 
-        if (!result.IsValid)
+        if (!validation.IsValid)
         {
             throw new ArgumentException(
                 string.Join(" ",
-                    result.Errors.Select(x => x.ErrorMessage)));
+                    validation.Errors.Select(x => x.ErrorMessage)));
         }
+
+        bool isNew = dto.Id == Guid.Empty;
 
         Address address;
 
-        if (dto.Id == Guid.Empty)
+        if (isNew)
         {
             address = new Address
             {
@@ -90,12 +91,15 @@ public class AddressService : IAddressService
                 ? null
                 : dto.AddressDescription.Trim();
 
+        AddAudit(
+            address,
+            isNew ? "Create" : "Update");
+
         await _repository.SaveChangesAsync();
 
         return address.Id;
     }
 
-    // Soft Delete
     public async Task<bool> DeleteAsync(Guid id)
     {
         if (id == Guid.Empty)
@@ -106,7 +110,7 @@ public class AddressService : IAddressService
         if (address == null)
             return false;
 
-        // Kargo geçmişinde kullanılan adres silinmesin.
+        // Kargo geçmişinde kullanılan adres silinemez.
         var cargos = await _cargoRepository.GetAllAsync();
 
         if (cargos.Any(x => x.DeliveryAddressId == id))
@@ -116,8 +120,32 @@ public class AddressService : IAddressService
 
         _repository.Delete(address);
 
+        AddAudit(address, "Delete");
+
         await _repository.SaveChangesAsync();
 
         return true;
+    }
+
+    private void AddAudit(Address address, string actionType)
+    {
+        var now = DateTime.UtcNow;
+
+        _auditRepository.Add(new AuditLog
+        {
+            CreatedDate = now,
+            ActionDate = now,
+            EntityName = nameof(Address),
+            EntityId = address.Id,
+            ActionType = actionType,
+            PerformedBy = _currentUser.UserName,
+            Description =
+                $"Adres kaydı için {actionType} işlemi.",
+
+            // Açık adres bilgileri geçmiş tablosunda
+            // ikinci kez saklanmaz.
+            OldValues = null,
+            NewValues = null
+        });
     }
 }

@@ -989,5 +989,10 @@
         }
         <div class="rp-panel-footer">Bu raporda gösterilen bilgiler CargoTrack raporlama servisinden alınır.</div>
     </div>
+
+    @await Html.PartialAsync(
+        "~/Views/Shared/_AdminReportBranchPerformance.cshtml",
+        Model)
+
 </section>
 
