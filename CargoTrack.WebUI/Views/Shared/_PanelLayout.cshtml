@@ -638,30 +638,159 @@
                         <span class="material-symbols-outlined">manage_accounts</span>
                         Müdür Atamaları
                     </a>
+
+                    <a asp-controller="AdminEmployees" asp-action="Index" class="@(currentController == "AdminEmployees" ? "active" : "")">
+                        <span class="material-symbols-outlined">badge</span>
+                        Personel Yönetimi
+                    </a>
+
+                    <a asp-controller="AdminCustomers"
+                       asp-action="Index"
+                       class="@(currentController == "AdminCustomers" ? "active" : "")">
+                        <span class="material-symbols-outlined">groups</span>
+                        Müşteri Yönetimi
+                    </a>
+
+
+                    <a asp-controller="AdminTransferCenters"
+                       asp-action="Index"
+                       class="@(currentController == "AdminTransferCenters" ? "active" : "")">
+
+                        <span class="material-symbols-outlined">
+                            hub
+                        </span>
+
+                        Transfer Merkezleri
+                    </a>
+
+                    
+                    <a asp-controller="AdminCargoPrices"
+                       asp-action="Index"
+                       class="@(currentController == "AdminCargoPrices" ? "active" : "")">
+                        <span class="material-symbols-outlined">payments</span>
+                        Fiyatlandırma Yönetimi
+                    </a>
+
+                    
+                    <a asp-controller="AdminAddresses"
+                       asp-action="Index"
+                       class="@(currentController == "AdminAddresses" ? "active" : "")">
+                        <span class="material-symbols-outlined">location_on</span>
+                        Adres Yönetimi
+                    </a>
+
+
                 }
+
+               
                 else if (isManager)
                 {
-                    <a asp-controller="ManagerCargos" asp-action="Index" class="@(currentController == "ManagerCargos" ? "active" : "")">
-                        <span class="material-symbols-outlined">local_shipping</span>
+                    <a asp-controller="ManagerCargos"
+                       asp-action="Index"
+                       class="@(currentController == "ManagerCargos" ? "active" : "")">
+                        <span class="material-symbols-outlined">
+                            local_shipping
+                        </span>
                         Şube Kargoları
                     </a>
-                }
-                else if (isUser)
-                {
-                    <a asp-controller="UserCargos" asp-action="Index" class="@(currentController == "UserCargos" ? "active" : "")">
-                        <span class="material-symbols-outlined">package</span>
-                        Kargolarım
+
+                    <a asp-controller="ManagerOperations"
+                       asp-action="Distribution"
+                       class="@(currentController == "ManagerOperations" && currentAction == "Distribution" ? "active" : "")">
+                        <span class="material-symbols-outlined">
+                            delivery_dining
+                        </span>
+                        Dağıtım Yönetimi
+                    </a>
+
+                    <a asp-controller="ManagerOperations"
+                       asp-action="Verification"
+                       class="@(currentController == "ManagerOperations" &&
+                                (currentAction == "Verification" || currentAction == "Verify") ? "active" : "")">
+                        <span class="material-symbols-outlined">
+                            verified_user
+                        </span>
+                        Teslimat Doğrulama
+                    </a>
+
+                    <a asp-controller="ManagerOperations"
+                       asp-action="Problems"
+                       class="@(currentController == "ManagerOperations" && currentAction == "Problems" ? "active" : "")">
+                        <span class="material-symbols-outlined">
+                            report_problem
+                        </span>
+                        Sorunlu Kargolar
+                    </a>
+
+                    <a asp-controller="ManagerOperations"
+                       asp-action="Daily"
+                       class="@(currentController == "ManagerOperations" && currentAction == "Daily" ? "active" : "")">
+                        <span class="material-symbols-outlined">
+                            calendar_month
+                        </span>
+                        Günlük Operasyonlar
+                    </a>
+
+                    <a asp-controller="ManagerEmployees"
+                       asp-action="Index"
+                       class="@(currentController == "ManagerEmployees" ? "active" : "")">
+                        <span class="material-symbols-outlined">
+                            badge
+                        </span>
+                        Şube Personelleri
+                    </a>
+
+                    <a asp-controller="ManagerOperations"
+                       asp-action="Reports"
+                       class="@(currentController == "ManagerOperations" && currentAction == "Reports" ? "active" : "")">
+                        <span class="material-symbols-outlined">
+                            monitoring
+                        </span>
+                        Şube Raporları
                     </a>
                 }
+
+
+
+                
+                else if (isUser)
+                {
+                    <a asp-controller="UserCargos"
+                       asp-action="Index"
+                       class="@(currentController == "UserCargos" ? "active" : "")">
+                        <span class="material-symbols-outlined">
+                            inventory_2
+                        </span>
+                        Kargolarım
+                    </a>
+
+                    <a asp-controller="UserProfile"
+                       asp-action="Index"
+                       class="@(currentController == "UserProfile" ? "active" : "")">
+                        <span class="material-symbols-outlined">
+                            manage_accounts
+                        </span>
+                        Profilim
+                    </a>
+                }
+
+
+
             </nav>
 
             <div class="shell-nav-divider"></div>
             <div class="shell-nav-label">DİĞER</div>
             <nav class="shell-nav" aria-label="Diğer bağlantılar">
-                <a asp-controller="Tracking" asp-action="Index" class="@(currentController == "Tracking" ? "active" : "")">
-                    <span class="material-symbols-outlined">search</span>
+
+                <a asp-controller="Tracking"
+                   asp-action="Index"
+                   class="@(currentController == "Tracking" ? "active" : "")">
+                    <span class="material-symbols-outlined">
+                        search
+                    </span>
                     Kargo Takip
                 </a>
+
             </nav>
 
             <div class="shell-sidebar-bottom">
@@ -704,5 +833,6 @@
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>
+
 
 

@@ -1,0 +1,296 @@
+﻿@model CargoTrack.DTO.UserDtos.UserProfileDto
+
+@{
+    Layout = "~/Views/Shared/_PanelLayout.cshtml";
+    ViewData["Title"] = "Profilim";
+
+    var initials =
+        (string.IsNullOrWhiteSpace(Model.FirstName)
+            ? ""
+            : Model.FirstName.Substring(0, 1)) +
+        (string.IsNullOrWhiteSpace(Model.LastName)
+            ? ""
+            : Model.LastName.Substring(0, 1));
+
+    initials = string.IsNullOrWhiteSpace(initials)
+        ? "K"
+        : initials.ToUpperInvariant();
+}
+
+@await Html.PartialAsync("~/Views/Shared/_UserStyles.cshtml")
+
+<div class="uc-page">
+
+    <div class="uc-heading">
+        <div>
+            <div class="uc-eyebrow">
+                CARGOTRACK / HESABIM
+            </div>
+
+            <h1>Profilim</h1>
+
+            <p>
+                Kişisel bilgilerinizi ve hesap güvenliğinizi yönetin.
+            </p>
+        </div>
+
+        <a asp-controller="Dashboard"
+           asp-action="Index"
+           class="uc-button">
+            <span class="material-symbols-outlined">
+                arrow_back
+            </span>
+            Genel Bakıșa Dön
+        </a>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success mb-3" role="status">
+            @TempData["Success"]
+        </div>
+    }
+
+    @if (TempData["PasswordError"] != null)
+    {
+        <div class="alert alert-danger mb-3" role="alert">
+            @TempData["PasswordError"]
+        </div>
+    }
+
+    <div asp-validation-summary="ModelOnly"
+         class="text-danger mb-3"></div>
+
+    <!-- PROFİL KARTI -->
+    <div class="uc-card">
+        <div class="uc-card-body"
+             style="display:flex;
+            align-items:center;
+            gap:18px;
+            flex-wrap:wrap">
+
+            <div style="width:70px;
+                height:70px;
+                border-radius:19px;
+                background:#fff0db;
+                color:#e78600;
+                display:grid;
+                place-items:center;
+                font-size:25px;
+                font-weight:800">
+                @initials
+            </div>
+
+            <div>
+                <div style="font-size:20px;
+                    font-weight:800;
+                    color:#153c60;
+                    margin-bottom:6px">
+                    @Model.FirstName @Model.LastName
+                </div>
+
+                <div style="color:#8298af;font-size:12px">
+                    @Model.Email
+                </div>
+
+                <span class="uc-status done"
+                      style="margin-top:12px">
+                    Müşteri Hesabı
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <div class="uc-columns">
+
+        <!-- KİŞİSEL BİLGİLER -->
+        <div class="uc-card">
+            <div class="uc-card-head">
+                <div>
+                    <h2>Kişisel Bilgilerim</h2>
+                    <p>Hesabınıza kayıtlı iletişim bilgileriniz.</p>
+                </div>
+
+                <span class="material-symbols-outlined"
+                      style="color:#ef8b00">
+                    account_circle
+                </span>
+            </div>
+
+            <div class="uc-card-body">
+
+                <form asp-controller="UserProfile"
+                      asp-action="Update"
+                      method="post">
+
+                    @Html.AntiForgeryToken()
+
+                    <div class="uc-detail-grid">
+                        <div class="uc-form-field">
+                            <label asp-for="FirstName"
+                                   class="uc-form-label">
+                                Ad
+                            </label>
+
+                            <input asp-for="FirstName"
+                                   class="uc-form-control"
+                                   maxlength="80"
+                                   autocomplete="given-name" />
+
+                            <span asp-validation-for="FirstName"
+                                  class="uc-validation"></span>
+                        </div>
+
+                        <div class="uc-form-field">
+                            <label asp-for="LastName"
+                                   class="uc-form-label">
+                                Soyad
+                            </label>
+
+                            <input asp-for="LastName"
+                                   class="uc-form-control"
+                                   maxlength="80"
+                                   autocomplete="family-name" />
+
+                            <span asp-validation-for="LastName"
+                                  class="uc-validation"></span>
+                        </div>
+                    </div>
+
+                    <div class="uc-form-field">
+                        <label asp-for="PhoneNumber"
+                               class="uc-form-label">
+                            Telefon Numarası
+                        </label>
+
+                        <input asp-for="PhoneNumber"
+                               class="uc-form-control"
+                               type="tel"
+                               maxlength="30"
+                               autocomplete="tel" />
+
+                        <span asp-validation-for="PhoneNumber"
+                              class="uc-validation"></span>
+                    </div>
+
+                    <div class="uc-form-field">
+                        <label class="uc-form-label">
+                            E-posta Adresi
+                        </label>
+
+                        <input type="email"
+                               class="uc-form-control"
+                               value="@Model.Email"
+                               readonly />
+
+                        <div style="color:#91a3b7;
+                            font-size:11px;
+                            margin-top:8px;
+                            line-height:1.7">
+                            Hesap güvenliği için e-posta
+                            değişikliği bu ekrandan yapılamaz.
+                        </div>
+                    </div>
+
+                    <div style="display:flex;
+                        justify-content:flex-end">
+                        <button type="submit"
+                                class="uc-button primary">
+                            <span class="material-symbols-outlined">
+                                save
+                            </span>
+                            Değişiklikleri Kaydet
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- GÜVENLİK -->
+        <div>
+            <div class="uc-card">
+                <div class="uc-card-head">
+                    <div>
+                        <h2>Hesap Güvenliği</h2>
+                        <p>Şifrenizi güvenle güncelleyin.</p>
+                    </div>
+
+                    <span class="material-symbols-outlined"
+                          style="color:#ed8b00">
+                        shield_lock
+                    </span>
+                </div>
+
+                <div class="uc-card-body">
+                    <form asp-controller="UserProfile"
+                          asp-action="ChangePassword"
+                          method="post">
+
+                        @Html.AntiForgeryToken()
+
+                        <div class="uc-form-field">
+                            <label class="uc-form-label">
+                                Mevcut Şifre
+                            </label>
+
+                            <input name="CurrentPassword"
+                                   class="uc-form-control"
+                                   type="password"
+                                   autocomplete="current-password"
+                                   required />
+                        </div>
+
+                        <div class="uc-form-field">
+                            <label class="uc-form-label">
+                                Yeni Şifre
+                            </label>
+
+                            <input name="NewPassword"
+                                   class="uc-form-control"
+                                   type="password"
+                                   autocomplete="new-password"
+                                   required />
+                        </div>
+
+                        <div class="uc-form-field">
+                            <label class="uc-form-label">
+                                Yeni Şifre Tekrar
+                            </label>
+
+                            <input name="ConfirmPassword"
+                                   class="uc-form-control"
+                                   type="password"
+                                   autocomplete="new-password"
+                                   required />
+                        </div>
+
+                        <button type="submit"
+                                class="uc-button primary"
+                                style="width:100%">
+                            <span class="material-symbols-outlined">
+                                lock_reset
+                            </span>
+                            Şifremi Güncelle
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="uc-info">
+                <span class="material-symbols-outlined">
+                    info
+                </span>
+
+                <div>
+                    Hesabınıza ait gönderi bilgileri yalnızca
+                    yetkili oturum üzerinden görüntülenebilir.
+                    Şifrenizi kimseyle paylaşmayın.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

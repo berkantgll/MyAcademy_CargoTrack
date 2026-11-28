@@ -1,142 +1,1098 @@
 ﻿@model List<CargoTrack.DTO.CargoPriceDtos.CargoPriceDto>
+@using CargoTrack.Entity.Enums
 
 @{
-    ViewData["Title"] = "Fiyat Tarifeleri";
+    Layout = "~/Views/Shared/_PanelLayout.cshtml";
+    ViewData["Title"] = "Fiyatlandırma Yönetimi";
+
+    var prices = Model ?? new List<CargoTrack.DTO.CargoPriceDtos.CargoPriceDto>();
+    var total = prices.Count;
+    var active = prices.Count(x => x.IsActive);
+    var passive = total - active;
+    var routes = prices.Select(x => new { x.OriginCity, x.DestinationCity })
+                       .Distinct().Count();
 }
 
-<div class="container py-4">
+<style>
+    .price-page {
+        color: #10233b;
+    }
 
-    <h2>Fiyat Tarifesi Yönetimi</h2>
-    <p>Kargo ücretlerini güzergâh ve gönderi tipine göre tanımlayın.</p>
+    .price-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 18px;
+        margin: 18px 0 26px;
+    }
+
+    .price-eyebrow {
+        color: #ed8500;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 1.4px;
+        margin-bottom: 9px;
+    }
+
+    .price-header h1 {
+        font-size: 29px;
+        font-weight: 800;
+        letter-spacing: -.8px;
+        margin: 0 0 7px;
+    }
+
+    .price-sub {
+        color: #8495aa;
+        font-size: 13px;
+        margin: 0;
+    }
+
+    .price-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 12px 17px;
+        border: 0;
+        border-radius: 10px;
+        font-size: 12px;
+        font-weight: 800;
+        cursor: pointer;
+    }
+
+        .price-btn.primary {
+            background: #fd8b00;
+            color: #10233b;
+        }
+
+            .price-btn.primary:hover {
+                background: #ffab3b;
+            }
+
+        .price-btn.secondary {
+            color: #526a84;
+            border: 1px solid #e1e8f1;
+            background: #f6f8fb;
+        }
+
+        .price-btn .material-symbols-outlined {
+            font-size: 19px;
+        }
+
+    .price-stats {
+        display: grid;
+        grid-template-columns: repeat(4,minmax(0,1fr));
+        gap: 15px;
+        margin-bottom: 22px;
+    }
+
+    .price-stat {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 22px;
+        background: white;
+        border: 1px solid #e2e9f2;
+        border-radius: 16px;
+    }
+
+        .price-stat.featured {
+            background: linear-gradient(135deg,#0b1c30,#1c3959);
+            color: white;
+        }
+
+    .price-stat-label {
+        color: #8496ab;
+        font-size: 12px;
+        font-weight: 700;
+        margin-bottom: 14px;
+    }
+
+    .featured .price-stat-label {
+        color: #bdd0e5;
+    }
+
+    .price-stat-value {
+        font-size: 32px;
+        font-weight: 800;
+        line-height: 1;
+    }
+
+    .price-stat-icon {
+        width: 43px;
+        height: 43px;
+        display: grid;
+        place-items: center;
+        border-radius: 12px;
+        background: #edf3fa;
+        color: #37638e;
+    }
+
+    .featured .price-stat-icon {
+        background: #344b67;
+        color: #ff9c27;
+    }
+
+    .price-card {
+        background: white;
+        border: 1px solid #e2e9f2;
+        border-radius: 17px;
+        overflow: hidden;
+    }
+
+    .price-card-head {
+        padding: 23px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+        .price-card-head h2 {
+            font-size: 17px;
+            font-weight: 800;
+            margin: 0 0 5px;
+        }
+
+        .price-card-head p {
+            color: #8a9bb0;
+            font-size: 12px;
+            margin: 0;
+        }
+
+    .price-filters {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 9px;
+    }
+
+    .price-control {
+        min-height: 41px;
+        padding: 10px 13px;
+        border: 1px solid #e1e8f1;
+        background: white;
+        color: #344b67;
+        border-radius: 9px;
+        font-size: 12px;
+        outline: none;
+    }
+
+        .price-control:focus {
+            border-color: #fd8b00;
+            box-shadow: 0 0 0 3px rgba(253,139,0,.08);
+        }
+
+    .price-search {
+        min-width: 235px;
+    }
+
+    .price-table-wrap {
+        overflow-x: auto;
+    }
+
+    .price-table {
+        width: 100%;
+        min-width: 1050px;
+        border-collapse: collapse;
+    }
+
+        .price-table th {
+            text-align: left;
+            background: #f7f9fc;
+            color: #8294a9;
+            padding: 16px 18px;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: .7px;
+            white-space: nowrap;
+        }
+
+        .price-table td {
+            padding: 18px;
+            color: #435a73;
+            border-top: 1px solid #edf1f6;
+            font-size: 12px;
+            vertical-align: middle;
+        }
+
+        .price-table tbody tr:hover {
+            background: #fafcff;
+        }
+
+    .price-route {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        font-weight: 800;
+        color: #193653;
+    }
+
+        .price-route .material-symbols-outlined {
+            color: #ee8b0a;
+            font-size: 18px;
+        }
+
+    .price-money {
+        font-weight: 800;
+        color: #183958;
+    }
+
+    .price-type {
+        display: inline-block;
+        padding: 7px 10px;
+        border-radius: 8px;
+        background: #edf3fb;
+        color: #38618a;
+        font-weight: 800;
+        font-size: 11px;
+    }
+
+        .price-type.urgent {
+            color: #d78000;
+            background: #fff2df;
+        }
+
+    .price-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        border-radius: 30px;
+        padding: 7px 11px;
+        font-size: 11px;
+        font-weight: 800;
+    }
+
+        .price-status.active {
+            color: #16865a;
+            background: #e7f8ef;
+        }
+
+        .price-status.passive {
+            color: #8491a1;
+            background: #edf1f5;
+        }
+
+        .price-status::before {
+            content: "";
+            background: currentColor;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+        }
+
+    .price-actions {
+        display: flex;
+        gap: 7px;
+        align-items: center;
+    }
+
+        .price-actions form {
+            margin: 0;
+        }
+
+    .price-action {
+        display: grid;
+        place-items: center;
+        width: 35px;
+        height: 35px;
+        border: 1px solid #e2e9f2;
+        border-radius: 9px;
+        cursor: pointer;
+    }
+
+        .price-action .material-symbols-outlined {
+            font-size: 18px;
+        }
+
+        .price-action.detail {
+            color: #35618b;
+            background: #f0f5fa;
+        }
+
+        .price-action.edit {
+            color: #e38a00;
+            background: #fff6e9;
+        }
+
+        .price-action.delete {
+            color: #dc4754;
+            background: #fff0f2;
+        }
+
+        .price-action:hover {
+            filter: brightness(.96);
+            transform: translateY(-1px);
+        }
+
+    .price-footer {
+        padding: 17px 22px;
+        border-top: 1px solid #e8edf4;
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        color: #8a9bb0;
+        font-size: 12px;
+    }
+
+    .price-empty {
+        text-align: center;
+        padding: 42px !important;
+        color: #8495aa !important;
+    }
+
+    .price-alert {
+        margin-bottom: 20px;
+        padding: 14px 17px;
+        border-radius: 10px;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+        .price-alert.success {
+            background: #e8f8ef;
+            color: #126b48;
+        }
+
+        .price-alert.error {
+            background: #fff0f2;
+            color: #ae3140;
+        }
+
+    .price-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 2000;
+        padding: 18px;
+        background: rgba(9,24,43,.6);
+        display: none;
+        align-items: center;
+        justify-content: center;
+    }
+
+        .price-overlay.show {
+            display: flex;
+        }
+
+    .price-modal {
+        background: white;
+        width: 100%;
+        max-width: 650px;
+        max-height: 90vh;
+        overflow-y: auto;
+        border-radius: 17px;
+        box-shadow: 0 22px 70px rgba(0,0,0,.2);
+    }
+
+    .price-modal-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 23px 25px;
+        border-bottom: 1px solid #edf1f6;
+    }
+
+        .price-modal-head h2 {
+            font-size: 19px;
+            font-weight: 800;
+            margin: 0 0 5px;
+        }
+
+        .price-modal-head p {
+            font-size: 12px;
+            color: #899bb0;
+            margin: 0;
+        }
+
+    .price-close {
+        display: grid;
+        place-items: center;
+        border: 0;
+        background: #f2f5f9;
+        border-radius: 9px;
+        width: 35px;
+        height: 35px;
+        cursor: pointer;
+        color: #526981;
+    }
+
+    .price-modal-body {
+        padding: 24px 25px;
+    }
+
+    .price-grid {
+        display: grid;
+        grid-template-columns: repeat(2,minmax(0,1fr));
+        gap: 15px;
+    }
+
+    .price-field {
+        margin-bottom: 16px;
+    }
+
+        .price-field label {
+            display: block;
+            color: #344d69;
+            font-size: 12px;
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+
+        .price-field input, .price-field select {
+            display: block;
+            width: 100%;
+            padding: 12px 13px;
+            background: white;
+            border: 1px solid #e0e7f0;
+            border-radius: 9px;
+            font-size: 13px;
+            color: #183653;
+        }
+
+            .price-field input:focus, .price-field select:focus {
+                outline: none;
+                border-color: #fd8b00;
+            }
+
+    .price-detail-value {
+        padding: 12px;
+        background: #f6f9fc;
+        border: 1px solid #e8edf4;
+        border-radius: 9px;
+        font-size: 13px;
+        color: #253f5b;
+        overflow-wrap: anywhere;
+    }
+
+    .price-section {
+        font-size: 11px;
+        color: #ee8500;
+        font-weight: 800;
+        letter-spacing: 1px;
+        border-bottom: 1px solid #e9eef4;
+        padding-bottom: 10px;
+        margin: 10px 0 18px;
+    }
+
+    .price-check {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        font-size: 13px;
+        font-weight: 700;
+        color: #344d69;
+    }
+
+        .price-check input {
+            width: 17px;
+            height: 17px;
+        }
+
+    .price-modal-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 9px;
+        padding-top: 12px;
+    }
+
+    @@media(max-width:1100px) {
+        .price-stats {
+            grid-template-columns: repeat(2,minmax(0,1fr));
+        }
+    }
+
+    @@media(max-width:650px) {
+        .price-stats {
+            gap: 9px;
+        }
+
+        .price-stat {
+            padding: 14px;
+        }
+
+        .price-stat-value {
+            font-size: 25px;
+        }
+
+        .price-stat-icon {
+            display: none;
+        }
+
+        .price-header h1 {
+            font-size: 25px;
+        }
+
+        .price-filters, .price-filters select, .price-search {
+            width: 100%;
+        }
+
+        .price-grid {
+            grid-template-columns: 1fr;
+            gap: 0;
+        }
+
+        .price-modal-head, .price-modal-body {
+            padding: 18px;
+        }
+
+        .price-footer {
+            flex-direction: column;
+        }
+    }
+</style>
+
+<div class="price-page">
+    <div class="price-header">
+        <div>
+            <div class="price-eyebrow">CARGOTRACK / FİNANSAL OPERASYONLAR</div>
+            <h1>Fiyatlandırma Yönetimi</h1>
+            <p class="price-sub">
+                Güzergâh, gönderi tipi ve ek hizmetlere göre fiyat tarifelerini yönetin.
+            </p>
+        </div>
+
+        <button type="button" class="price-btn primary" id="priceNew">
+            <span class="material-symbols-outlined">add_circle</span>
+            Yeni Fiyat Tarifesi
+        </button>
+    </div>
 
     @if (TempData["Success"] != null)
     {
-        <div class="alert alert-success">
-            @TempData["Success"]
-        </div>
+        <div class="price-alert success" role="status">@TempData["Success"]</div>
     }
 
     @if (TempData["Error"] != null)
     {
-        <div class="alert alert-danger">
-            @TempData["Error"]
-        </div>
+        <div class="price-alert error" role="alert">@TempData["Error"]</div>
     }
 
-    <h4>Yeni Fiyat Tarifesi</h4>
-
-    <form asp-controller="AdminCargoPrices"
-          asp-action="Create"
-          method="post">
-
-        @Html.AntiForgeryToken()
-
-        <div class="row g-3">
-
-            <div class="col-md-6">
-                <label class="form-label">Çıkış Şehri</label>
-                <input name="OriginCity"
-                       class="form-control"
-                       placeholder="İstanbul"
-                       required />
+    <div class="price-stats">
+        <div class="price-stat featured">
+            <div>
+                <div class="price-stat-label">Toplam Tarife</div>
+                <div class="price-stat-value">@total</div>
             </div>
-
-            <div class="col-md-6">
-                <label class="form-label">Varış Şehri</label>
-                <input name="DestinationCity"
-                       class="form-control"
-                       placeholder="Ankara"
-                       required />
+            <div class="price-stat-icon">
+                <span class="material-symbols-outlined">payments</span>
             </div>
+        </div>
+        <div class="price-stat">
+            <div>
+                <div class="price-stat-label">Aktif Tarifeler</div>
+                <div class="price-stat-value">@active</div>
+            </div>
+            <div class="price-stat-icon">
+                <span class="material-symbols-outlined">check_circle</span>
+            </div>
+        </div>
+        <div class="price-stat">
+            <div>
+                <div class="price-stat-label">Pasif Tarifeler</div>
+                <div class="price-stat-value">@passive</div>
+            </div>
+            <div class="price-stat-icon">
+                <span class="material-symbols-outlined">block</span>
+            </div>
+        </div>
+        <div class="price-stat">
+            <div>
+                <div class="price-stat-label">Tanımlı Güzergâhlar</div>
+                <div class="price-stat-value">@routes</div>
+            </div>
+            <div class="price-stat-icon">
+                <span class="material-symbols-outlined">route</span>
+            </div>
+        </div>
+    </div>
 
-            <div class="col-md-12">
-                <label class="form-label">Gönderi Tipi</label>
-                <select name="Type" class="form-select">
+    <div class="price-card">
+        <div class="price-card-head">
+            <div>
+                <h2>Kayıtlı Fiyat Tarifeleri</h2>
+                <p>Tarifeleri inceleyin, düzenleyin ve yönetin.</p>
+            </div>
+            <div class="price-filters">
+                <input id="priceSearch" class="price-control price-search"
+                       type="search" placeholder="Şehir veya güzergâh ara..."
+                       aria-label="Tarife ara" />
+
+                <select id="priceTypeFilter" class="price-control">
+                    <option value="">Tüm Gönderiler</option>
                     <option value="1">Standart</option>
                     <option value="2">Acil</option>
                 </select>
-            </div>
 
-            <div class="col-md-6">
-                <label class="form-label">Başlangıç Fiyatı (TL)</label>
-                <input name="BasePrice"
-                       type="number" min="0" step="0.01"
-                       class="form-control" required />
+                <select id="priceStatusFilter" class="price-control">
+                    <option value="">Tüm Durumlar</option>
+                    <option value="active">Aktif</option>
+                    <option value="passive">Pasif</option>
+                </select>
             </div>
+        </div>
 
-            <div class="col-md-6">
-                <label class="form-label">
-                    Kg / Desi Başına Ücret (TL)
-                </label>
-                <input name="PricePerUnit"
-                       type="number" min="0.01" step="0.01"
-                       class="form-control" required />
+        <div class="price-table-wrap">
+            <table class="price-table">
+                <thead>
+                    <tr>
+                        <th>GÜZERGÂH</th>
+                        <th>GÖNDERİ TİPİ</th>
+                        <th>BAŞLANGIÇ</th>
+                        <th>KG / DESİ</th>
+                        <th>EK HİZMETLER</th>
+                        <th>DURUM</th>
+                        <th>İŞLEMLER</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var price in prices)
+                    {
+                        var extra = price.SpecialPackagingFee +
+                                    price.GiftWrappingFee +
+                                    price.InsuranceFee;
+
+                        <tr class="price-row"
+                            data-type="@((int)price.Type)"
+                            data-status="@(price.IsActive ? "active" : "passive")">
+                            <td>
+                                <div class="price-route">
+                                    @price.OriginCity
+                                    <span class="material-symbols-outlined">arrow_forward</span>
+                                    @price.DestinationCity
+                                </div>
+                            </td>
+                            <td>
+                                <span class="price-type @(price.Type == DeliveryType.Urgent ? "urgent" : "")">
+                                    @(price.Type == DeliveryType.Urgent ? "Acil" : "Standart")
+                                </span>
+                            </td>
+                            <td class="price-money">@price.BasePrice.ToString("N2") TL</td>
+                            <td class="price-money">@price.PricePerUnit.ToString("N2") TL</td>
+                            <td>@extra.ToString("N2") TL</td>
+                            <td>
+                                <span class="price-status @(price.IsActive ? "active" : "passive")">
+                                    @(price.IsActive ? "Aktif" : "Pasif")
+                                </span>
+                            </td>
+                            <td>
+                                <div class="price-actions">
+                                    <button type="button"
+                                            class="price-action detail"
+                                            title="Detay"
+                                            aria-label="Tarife detayları"
+                                            data-id="@price.Id"
+                                            onclick="priceDetails(this.dataset.id)">
+                                        <span class="material-symbols-outlined">visibility</span>
+                                    </button>
+                                    <button type="button"
+                                            class="price-action edit"
+                                            title="Düzenle"
+                                            aria-label="Tarifeyi düzenle"
+                                            data-id="@price.Id"
+                                            onclick="priceEdit(this.dataset.id)">
+                                        <span class="material-symbols-outlined">edit</span>
+                                    </button>
+                                    <form asp-controller="AdminCargoPrices"
+                                          asp-action="Delete"
+                                          method="post"
+                                          onsubmit="return confirm('Bu fiyat tarifesini silmek istediğinize emin misiniz?');">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@price.Id" />
+                                        <button type="submit" class="price-action delete"
+                                                title="Sil" aria-label="Tarifeyi sil">
+                                            <span class="material-symbols-outlined">delete</span>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+
+                    @if (total == 0)
+                    {
+                        <tr>
+                            <td colspan="7" class="price-empty">
+                                Henüz kayıtlı fiyat tarifesi bulunmuyor.
+                            </td>
+                        </tr>
+                    }
+
+                    <tr id="priceNoResults" hidden>
+                        <td colspan="7" class="price-empty">
+                            Filtrelerinize uygun tarife bulunamadı.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="price-footer">
+            <span id="priceCount">@total / @total tarife gösteriliyor</span>
+            <span>CargoTrack · Fiyatlandırma Yönetimi</span>
+        </div>
+    </div>
+</div>
+
+<!-- EKLEME / DÜZENLEME MODALI -->
+<div class="price-overlay" id="priceFormModal" role="dialog"
+     aria-modal="true" aria-hidden="true" aria-labelledby="priceModalTitle">
+    <div class="price-modal">
+        <div class="price-modal-head">
+            <div>
+                <h2 id="priceModalTitle">Yeni Fiyat Tarifesi</h2>
+                <p>Gönderi ücretlerini ve ek hizmetleri tanımlayın.</p>
             </div>
+            <button type="button" class="price-close"
+                    id="priceCloseForm" aria-label="Kapat">
+                <span class="material-symbols-outlined">close</span>
+            </button>
+        </div>
 
-            <div class="col-md-4">
-                <label class="form-label">Özel Paketleme (TL)</label>
-                <input name="SpecialPackagingFee"
-                       type="number" min="0" step="0.01"
-                       value="0" class="form-control" />
+        <form id="priceForm" asp-controller="AdminCargoPrices"
+              asp-action="Create" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="Id" id="priceId" />
+
+            <div class="price-modal-body">
+                <div class="price-section">GÜZERGÂH BİLGİLERİ</div>
+
+                <div class="price-grid">
+                    <div class="price-field">
+                        <label for="priceOrigin">Çıkış Şehri *</label>
+                        <input id="priceOrigin" name="OriginCity"
+                               placeholder="İstanbul" required maxlength="100" />
+                    </div>
+                    <div class="price-field">
+                        <label for="priceDestination">Varış Şehri *</label>
+                        <input id="priceDestination" name="DestinationCity"
+                               placeholder="Ankara" required maxlength="100" />
+                    </div>
+                </div>
+
+                <div class="price-field">
+                    <label for="priceType">Gönderi Tipi *</label>
+                    <select id="priceType" name="Type" required>
+                        <option value="1">Standart</option>
+                        <option value="2">Acil</option>
+                    </select>
+                </div>
+
+                <div class="price-section">TEMEL FİYATLANDIRMA</div>
+
+                <div class="price-grid">
+                    <div class="price-field">
+                        <label for="priceBase">Başlangıç Ücreti (TL) *</label>
+                        <input id="priceBase" name="BasePrice" type="number"
+                               min="0" step="0.01" required />
+                    </div>
+                    <div class="price-field">
+                        <label for="priceUnit">Kg / Desi Başına (TL) *</label>
+                        <input id="priceUnit" name="PricePerUnit" type="number"
+                               min="0.01" step="0.01" required />
+                    </div>
+                </div>
+
+                <div class="price-section">EK HİZMET ÜCRETLERİ</div>
+
+                <div class="price-grid">
+                    <div class="price-field">
+                        <label for="pricePackaging">Özel Paketleme (TL)</label>
+                        <input id="pricePackaging" name="SpecialPackagingFee"
+                               type="number" min="0" step="0.01" value="0" />
+                    </div>
+                    <div class="price-field">
+                        <label for="priceGift">Hediye Paketi (TL)</label>
+                        <input id="priceGift" name="GiftWrappingFee"
+                               type="number" min="0" step="0.01" value="0" />
+                    </div>
+                </div>
+
+                <div class="price-field">
+                    <label for="priceInsurance">Sigorta (TL)</label>
+                    <input id="priceInsurance" name="InsuranceFee"
+                           type="number" min="0" step="0.01" value="0" />
+                </div>
+
+                <div class="price-field" id="priceActiveArea" hidden>
+                    <label class="price-check">
+                        <input type="checkbox" id="priceActive"
+                               name="IsActive" value="true" />
+                        <input type="hidden" name="IsActive" value="false" />
+                        Tarife aktif
+                    </label>
+                </div>
+
+                <div class="price-modal-actions">
+                    <button type="button" class="price-btn secondary"
+                            id="priceCancelForm">
+                        Vazgeç
+                    </button>
+                    <button type="submit" class="price-btn primary">
+                        <span class="material-symbols-outlined">check</span>
+                        <span id="priceSubmitText">Tarifeyi Kaydet</span>
+                    </button>
+                </div>
             </div>
+        </form>
+    </div>
+</div>
 
-            <div class="col-md-4">
-                <label class="form-label">Hediye Paketi (TL)</label>
-                <input name="GiftWrappingFee"
-                       type="number" min="0" step="0.01"
-                       value="0" class="form-control" />
+<!-- DETAY MODALI -->
+<div class="price-overlay" id="priceDetailModal" role="dialog"
+     aria-modal="true" aria-hidden="true" aria-labelledby="priceDetailTitle">
+    <div class="price-modal">
+        <div class="price-modal-head">
+            <div>
+                <h2 id="priceDetailTitle">Tarife Detayları</h2>
+                <p>Tanımlı fiyatlandırma bilgileri</p>
             </div>
+            <button type="button" class="price-close"
+                    id="priceCloseDetail" aria-label="Kapat">
+                <span class="material-symbols-outlined">close</span>
+            </button>
+        </div>
 
-            <div class="col-md-4">
-                <label class="form-label">Sigorta (TL)</label>
-                <input name="InsuranceFee"
-                       type="number" min="0" step="0.01"
-                       value="0" class="form-control" />
+        <div class="price-modal-body">
+            <div class="price-grid">
+                <div class="price-field">
+                    <label>Çıkış Şehri</label>
+                    <div class="price-detail-value" id="dOrigin">-</div>
+                </div>
+                <div class="price-field">
+                    <label>Varış Şehri</label>
+                    <div class="price-detail-value" id="dDestination">-</div>
+                </div>
+                <div class="price-field">
+                    <label>Gönderi Tipi</label>
+                    <div class="price-detail-value" id="dType">-</div>
+                </div>
+                <div class="price-field">
+                    <label>Durum</label>
+                    <div class="price-detail-value" id="dStatus">-</div>
+                </div>
+                <div class="price-field">
+                    <label>Başlangıç Fiyatı</label>
+                    <div class="price-detail-value" id="dBase">-</div>
+                </div>
+                <div class="price-field">
+                    <label>Kg / Desi Başına</label>
+                    <div class="price-detail-value" id="dUnit">-</div>
+                </div>
+                <div class="price-field">
+                    <label>Özel Paketleme</label>
+                    <div class="price-detail-value" id="dPackaging">-</div>
+                </div>
+                <div class="price-field">
+                    <label>Hediye Paketi</label>
+                    <div class="price-detail-value" id="dGift">-</div>
+                </div>
+                <div class="price-field">
+                    <label>Sigorta</label>
+                    <div class="price-detail-value" id="dInsurance">-</div>
+                </div>
             </div>
-
-            <div class="col-12">
-                <button type="submit" class="btn btn-primary">
-                    Fiyat Tarifesi Ekle
+            <div class="price-modal-actions">
+                <button type="button" class="price-btn secondary"
+                        id="priceCancelDetail">
+                    Kapat
                 </button>
             </div>
-
         </div>
-    </form>
-
-    <hr />
-
-    <h4>Kayıtlı Fiyat Tarifeleri</h4>
-
-    <table class="table">
-        <thead>
-            <tr>
-                <th>Çıkış</th>
-                <th>Varış</th>
-                <th>Tip</th>
-                <th>Başlangıç</th>
-                <th>Birim Ücret</th>
-                <th>Durum</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var price in Model)
-            {
-                <tr>
-                    <td>@price.OriginCity</td>
-                    <td>@price.DestinationCity</td>
-                    <td>@price.Type</td>
-                    <td>@price.BasePrice.ToString("N2") TL</td>
-                    <td>@price.PricePerUnit.ToString("N2") TL</td>
-                    <td>@(price.IsActive ? "Aktif" : "Pasif")</td>
-                </tr>
-            }
-        </tbody>
-    </table>
-
-    <a asp-controller="AdminCargos"
-       asp-action="Create"
-       class="btn btn-secondary">
-        Kargo Oluşturma Ekranına Dön
-    </a>
-
+    </div>
 </div>
+
+<script>
+    (function() {
+        const formModal = document.getElementById("priceFormModal");
+        const detailModal = document.getElementById("priceDetailModal");
+        const form = document.getElementById("priceForm");
+        const rows = Array.from(document.querySelectorAll(".price-row"));
+
+        const createUrl = '@Url.Action("Create", "AdminCargoPrices")';
+        const editUrl = '@Url.Action("Edit", "AdminCargoPrices")';
+        const detailsUrl = '@Url.Action("Details", "AdminCargoPrices")';
+
+        let lastFocus = null;
+
+        function openModal(modal) {
+            lastFocus = document.activeElement;
+            modal.classList.add("show");
+            modal.setAttribute("aria-hidden", "false");
+            document.body.style.overflow = "hidden";
+            modal.querySelector("button").focus();
+        }
+
+        function closeModal(modal) {
+            modal.classList.remove("show");
+            modal.setAttribute("aria-hidden", "true");
+            document.body.style.overflow = "";
+            lastFocus?.focus();
+        }
+
+        function resetForm() {
+            form.reset();
+            form.action = createUrl;
+
+            document.getElementById("priceId").value = "";
+            document.getElementById("priceBase").value = "";
+            document.getElementById("priceUnit").value = "";
+
+            document.getElementById("pricePackaging").value = 0;
+            document.getElementById("priceGift").value = 0;
+            document.getElementById("priceInsurance").value = 0;
+
+            document.getElementById("priceActiveArea").hidden = true;
+            document.getElementById("priceActive").checked = true;
+
+            document.getElementById("priceModalTitle").textContent =
+                "Yeni Fiyat Tarifesi";
+
+            document.getElementById("priceSubmitText").textContent =
+                "Tarifeyi Kaydet";
+        }
+
+        document.getElementById("priceNew").addEventListener("click", () => {
+            resetForm();
+            openModal(formModal);
+        });
+
+        document.getElementById("priceCloseForm").addEventListener(
+            "click", () => closeModal(formModal)
+        );
+
+        document.getElementById("priceCancelForm").addEventListener(
+            "click", () => closeModal(formModal)
+        );
+
+        document.getElementById("priceCloseDetail").addEventListener(
+            "click", () => closeModal(detailModal)
+        );
+
+        document.getElementById("priceCancelDetail").addEventListener(
+            "click", () => closeModal(detailModal)
+        );
+
+        [formModal, detailModal].forEach(modal => {
+            modal.addEventListener("click", e => {
+                if (e.target === modal) closeModal(modal);
+            });
+        });
+
+        document.addEventListener("keydown", e => {
+            if (e.key !== "Escape") return;
+            if (formModal.classList.contains("show")) closeModal(formModal);
+            if (detailModal.classList.contains("show")) closeModal(detailModal);
+        });
+
+        async function getPrice(id) {
+            const response = await fetch(
+                detailsUrl + "?id=" + encodeURIComponent(id),
+                { headers: { "Accept": "application/json" } }
+            );
+
+            if (!response.ok)
+                throw new Error("Tarife bilgileri alınamadı.");
+
+            return await response.json();
+        }
+
+        window.priceEdit = async function(id) {
+            try {
+                const p = await getPrice(id);
+
+                resetForm();
+                form.action = editUrl;
+
+                document.getElementById("priceId").value = p.id;
+                document.getElementById("priceOrigin").value = p.originCity || "";
+                document.getElementById("priceDestination").value = p.destinationCity || "";
+                document.getElementById("priceType").value = p.type;
+                document.getElementById("priceBase").value = p.basePrice;
+                document.getElementById("priceUnit").value = p.pricePerUnit;
+                document.getElementById("pricePackaging").value = p.specialPackagingFee;
+                document.getElementById("priceGift").value = p.giftWrappingFee;
+                document.getElementById("priceInsurance").value = p.insuranceFee;
+
+                document.getElementById("priceActive").checked = p.isActive;
+                document.getElementById("priceActiveArea").hidden = false;
+
+                document.getElementById("priceModalTitle").textContent =
+                    "Fiyat Tarifesini Düzenle";
+
+                document.getElementById("priceSubmitText").textContent =
+                    "Değişiklikleri Kaydet";
+
+                openModal(formModal);
+            } catch (error) {
+                alert(error.message);
+            }
+        };
+
+        function money(value) {
+            return Number(value || 0).toLocaleString("tr-TR", {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            }) + " TL";
+        }
+
+        window.priceDetails = async function(id) {
+            try {
+                const p = await getPrice(id);
+
+                document.getElementById("dOrigin").textContent = p.originCity;
+                document.getElementById("dDestination").textContent = p.destinationCity;
+                document.getElementById("dType").textContent =
+                    p.type === 2 ? "Acil" : "Standart";
+                document.getElementById("dStatus").textContent =
+                    p.isActive ? "Aktif" : "Pasif";
+
+                document.getElementById("dBase").textContent = money(p.basePrice);
+                document.getElementById("dUnit").textContent = money(p.pricePerUnit);
+                document.getElementById("dPackaging").textContent = money(p.specialPackagingFee);
+                document.getElementById("dGift").textContent = money(p.giftWrappingFee);
+                document.getElementById("dInsurance").textContent = money(p.insuranceFee);
+
+                openModal(detailModal);
+            } catch (error) {
+                alert(error.message);
+            }
+        };
+
+        const search = document.getElementById("priceSearch");
+        const typeFilter = document.getElementById("priceTypeFilter");
+        const statusFilter = document.getElementById("priceStatusFilter");
+        const count = document.getElementById("priceCount");
+        const noResults = document.getElementById("priceNoResults");
+
+        function filterPrices() {
+            const term = search.value.trim().toLocaleLowerCase("tr-TR");
+            const type = typeFilter.value;
+            const status = statusFilter.value;
+
+            let visible = 0;
+
+            rows.forEach(row => {
+                const matchSearch =
+                    row.textContent.toLocaleLowerCase("tr-TR").includes(term);
+
+                const matchType = !type || row.dataset.type === type;
+                const matchStatus = !status || row.dataset.status === status;
+
+                const show = matchSearch && matchType && matchStatus;
+
+                row.style.display = show ? "" : "none";
+                if (show) visible++;
+            });
+
+            noResults.hidden = rows.length === 0 || visible !== 0;
+
+            count.textContent =
+                visible + " / " + rows.length + " tarife gösteriliyor";
+        }
+
+        search.addEventListener("input", filterPrices);
+        typeFilter.addEventListener("change", filterPrices);
+        statusFilter.addEventListener("change", filterPrices);
+    })();
+</script>

@@ -1,0 +1,1066 @@
+﻿@using CargoTrack.Entity.Enums
+@model CargoTrack.DTO.DashboardDtos.ManagerWorkspaceDto
+
+@{
+    Layout = "~/Views/Shared/_PanelLayout.cshtml";
+
+    var page = Model.Page;
+
+    var title = page switch
+    {
+        "distribution" => "Dağıtım Yönetimi",
+        "verification" => "Teslimat Doğrulama",
+        "problems" => "Sorunlu Kargolar ve İadeler",
+        "daily" => "Günlük Operasyonlar",
+        "reports" => "Şube Raporları",
+        _ => "Şube Operasyonları"
+    };
+
+    var description = page switch
+    {
+        "distribution" => "Varış şubesindeki ve dağıtıma çıkan gönderileri yönetin.",
+        "verification" => "Dağıtımdaki gönderilerin teslimat doğrulama işlemlerini gerçekleştirin.",
+        "problems" => "Başarısız teslimatları ve iade sürecindeki gönderileri izleyin.",
+        "daily" => "Şubenizin güncel operasyon verilerini ve son kargo hareketlerini inceleyin.",
+        "reports" => "Şubenize ait dinamik performans göstergelerini görüntüleyin.",
+        _ => "Şube operasyonlarını görüntüleyin."
+    };
+
+    var icon = page switch
+    {
+        "distribution" => "local_shipping",
+        "verification" => "verified",
+        "problems" => "warning",
+        "daily" => "calendar_month",
+        "reports" => "monitoring",
+        _ => "inventory_2"
+    };
+
+    ViewData["Title"] = title;
+
+    string StatusName(CargoStatus status) => status switch
+    {
+        CargoStatus.Created => "Oluşturuldu",
+        CargoStatus.AtOriginBranch => "Çıkış Şubesinde",
+        CargoStatus.AtTransferCenter => "Transfer Merkezinde",
+        CargoStatus.AtDestinationBranch => "Varış Şubesinde",
+        CargoStatus.OutForDelivery => "Dağıtımda",
+        CargoStatus.Delivered => "Teslim Edildi",
+        CargoStatus.DeliveryFailed => "Teslim Edilemedi",
+        CargoStatus.ReturnInProgress => "İade Sürecinde",
+        CargoStatus.ReturnedToSender => "İade Edildi",
+        _ => status.ToString()
+    };
+
+    string StatusClass(CargoStatus status) => status switch
+    {
+        CargoStatus.Delivered => "green",
+        CargoStatus.OutForDelivery => "orange",
+        CargoStatus.DeliveryFailed => "red",
+        CargoStatus.ReturnInProgress => "red",
+        CargoStatus.ReturnedToSender => "muted",
+        _ => "blue"
+    };
+
+    var showTable = page != "daily" && page != "reports";
+    var isReports = page == "reports";
+    var isDaily = page == "daily";
+
+    var completedCount = Model.StatusSummary
+        .Where(x => x.Status == CargoStatus.Delivered)
+        .Sum(x => x.Count);
+
+    var returnedCount = Model.StatusSummary
+        .Where(x => x.Status == CargoStatus.ReturnedToSender)
+        .Sum(x => x.Count);
+
+    var deliveryRate = completedCount + returnedCount == 0
+        ? 0m
+        : Math.Round(
+            completedCount * 100m /
+            (completedCount + returnedCount), 1);
+}
+
+<style>
+    .mo-page {
+        color: #10233b;
+        padding: 14px 0 35px;
+    }
+
+    .mo-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+        margin: 10px 0 25px;
+    }
+
+    .mo-eyebrow {
+        font-size: 10px;
+        color: #f18b00;
+        font-weight: 800;
+        letter-spacing: 1.4px;
+        margin-bottom: 9px;
+    }
+
+    .mo-heading h1 {
+        font-size: 29px;
+        font-weight: 800;
+        letter-spacing: -.8px;
+        margin: 0 0 7px;
+    }
+
+    .mo-heading p {
+        color: #8396ad;
+        font-size: 13px;
+        margin: 0;
+    }
+
+    .mo-branch {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        border-radius: 11px;
+        padding: 12px 16px;
+        background: white;
+        border: 1px solid #e1e8f1;
+        font-size: 12px;
+        color: #284b70;
+        font-weight: 800;
+    }
+
+        .mo-branch .material-symbols-outlined {
+            color: #f18b00;
+            font-size: 19px;
+        }
+
+    .mo-grid {
+        display: grid;
+        grid-template-columns: repeat(4,minmax(0,1fr));
+        gap: 15px;
+        margin-bottom: 22px;
+    }
+
+    .mo-stat {
+        min-width: 0;
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        border: 1px solid #e0e8f2;
+        border-radius: 16px;
+        background: #fff;
+        padding: 21px;
+    }
+
+        .mo-stat.featured {
+            background: linear-gradient(135deg,#0b1c30,#1c3959);
+            border-color: #0b1c30;
+            color: white;
+        }
+
+    .mo-stat-label {
+        font-size: 12px;
+        color: #879bb2;
+        font-weight: 700;
+    }
+
+    .mo-stat.featured .mo-stat-label {
+        color: #c0d2e5;
+    }
+
+    .mo-stat-value {
+        margin-top: 19px;
+        font-size: 33px;
+        font-weight: 800;
+        line-height: 1;
+    }
+
+    .mo-stat-note {
+        margin-top: 12px;
+        color: #93a4b9;
+        font-size: 11px;
+        line-height: 1.5;
+    }
+
+    .mo-stat.featured .mo-stat-note {
+        color: #c0d2e5;
+    }
+
+    .mo-stat-icon {
+        display: grid;
+        place-items: center;
+        width: 42px;
+        height: 42px;
+        flex-shrink: 0;
+        border-radius: 12px;
+        color: #f18b00;
+        background: #fff1df;
+    }
+
+        .mo-stat-icon.green {
+            color: #0e9a64;
+            background: #e6f8ef;
+        }
+
+        .mo-stat-icon.red {
+            color: #e14b5b;
+            background: #fdebEE;
+        }
+
+    .mo-stat.featured .mo-stat-icon {
+        color: #ff9900;
+        background: #ffffff17;
+    }
+
+    .mo-panel {
+        background: #fff;
+        border: 1px solid #e0e8f2;
+        border-radius: 17px;
+        overflow: hidden;
+        margin-bottom: 20px;
+    }
+
+    .mo-panel-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 15px;
+        padding: 22px 23px;
+    }
+
+        .mo-panel-heading h2 {
+            font-size: 16px;
+            font-weight: 800;
+            margin: 0 0 6px;
+        }
+
+        .mo-panel-heading p {
+            font-size: 12px;
+            color: #8a9eb3;
+            margin: 0;
+        }
+
+    .mo-tools {
+        display: flex;
+        gap: 9px;
+        flex-wrap: wrap;
+    }
+
+    .mo-input {
+        min-height: 42px;
+        padding: 10px 13px;
+        border: 1px solid #e1e8f1;
+        border-radius: 9px;
+        outline: none;
+        background: white;
+        font-size: 12px;
+        color: #33516f;
+    }
+
+        .mo-input:focus {
+            border-color: #fa9200;
+            box-shadow: 0 0 0 3px #fa920014;
+        }
+
+    .mo-search {
+        min-width: 245px;
+    }
+
+    .mo-scroll {
+        overflow-x: auto;
+    }
+
+    .mo-table {
+        width: 100%;
+        min-width: 800px;
+        border-collapse: collapse;
+    }
+
+        .mo-table thead {
+            background: #f6f8fc;
+        }
+
+        .mo-table th {
+            font-size: 10px;
+            letter-spacing: .65px;
+            color: #8498b0;
+            text-align: left;
+            padding: 16px 19px;
+            white-space: nowrap;
+            font-weight: 800;
+        }
+
+        .mo-table td {
+            font-size: 12px;
+            color: #3e5874;
+            padding: 17px 19px;
+            vertical-align: middle;
+            border-top: 1px solid #ecf0f6;
+        }
+
+        .mo-table tbody tr:hover {
+            background: #fafcff;
+        }
+
+    .mo-tracking {
+        color: #123d65;
+        font-weight: 800;
+    }
+
+    .mo-route {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+        .mo-route .material-symbols-outlined {
+            color: #f18b00;
+            font-size: 17px;
+        }
+
+    .mo-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        border-radius: 100px;
+        font-size: 11px;
+        font-weight: 800;
+        padding: 8px 12px;
+        white-space: nowrap;
+    }
+
+        .mo-badge::before {
+            content: "";
+            width: 6px;
+            height: 6px;
+            background: currentColor;
+            border-radius: 50%;
+        }
+
+        .mo-badge.green {
+            color: #0b9961;
+            background: #e5f8ef;
+        }
+
+        .mo-badge.orange {
+            color: #d37c00;
+            background: #fff1df;
+        }
+
+        .mo-badge.red {
+            color: #cf4e55;
+            background: #ffedf0;
+        }
+
+        .mo-badge.blue {
+            color: #37658f;
+            background: #ecf3fa;
+        }
+
+        .mo-badge.muted {
+            color: #78899d;
+            background: #edf1f5;
+        }
+
+    .mo-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        border: 1px solid #dfe7f1;
+        border-radius: 9px;
+        color: #295984;
+        background: #fff;
+        padding: 10px 12px;
+        font-size: 11px;
+        font-weight: 800;
+        white-space: nowrap;
+        text-decoration: none;
+    }
+
+        .mo-btn:hover {
+            border-color: #ffc774;
+            color: #cc7900;
+            background: #fff8ed;
+        }
+
+        .mo-btn.primary {
+            background: #f18b00;
+            color: #fff;
+            border-color: #f18b00;
+        }
+
+            .mo-btn.primary:hover {
+                background: #d57b00;
+                color: white;
+            }
+
+        .mo-btn .material-symbols-outlined {
+            font-size: 17px;
+        }
+
+    .mo-empty {
+        text-align: center;
+        padding: 45px 20px !important;
+        color: #899cb1 !important;
+    }
+
+        .mo-empty .material-symbols-outlined {
+            display: block;
+            margin-bottom: 11px;
+            font-size: 35px;
+        }
+
+    .mo-footer {
+        padding: 17px 23px;
+        border-top: 1px solid #e8eef5;
+        color: #8196ad;
+        font-size: 11px;
+        display: flex;
+        justify-content: space-between;
+    }
+
+    .mo-chart-list {
+        padding: 0 23px 25px;
+    }
+
+    .mo-chart-row {
+        display: grid;
+        grid-template-columns: 165px minmax(0,1fr) 45px;
+        align-items: center;
+        gap: 15px;
+        margin-top: 18px;
+    }
+
+    .mo-chart-name {
+        font-size: 12px;
+        font-weight: 700;
+        color: #38536e;
+    }
+
+    .mo-chart-track {
+        height: 11px;
+        background: #eef3f8;
+        border-radius: 20px;
+        overflow: hidden;
+    }
+
+    .mo-chart-fill {
+        height: 100%;
+        background: linear-gradient(90deg,#f18b00,#ffb54d);
+        border-radius: 20px;
+    }
+
+    .mo-chart-number {
+        text-align: right;
+        font-size: 12px;
+        font-weight: 800;
+        color: #193b5b;
+    }
+
+    .mo-movement {
+        display: flex;
+        align-items: flex-start;
+        gap: 15px;
+        padding: 17px 23px;
+        border-top: 1px solid #edf1f6;
+    }
+
+    .mo-movement-icon {
+        width: 38px;
+        height: 38px;
+        flex-shrink: 0;
+        display: grid;
+        place-items: center;
+        background: #fff1df;
+        color: #f18b00;
+        border-radius: 11px;
+    }
+
+    .mo-movement-main {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .mo-movement-number {
+        font-size: 13px;
+        font-weight: 800;
+        color: #153b60;
+        margin-bottom: 5px;
+    }
+
+    .mo-movement-desc {
+        font-size: 12px;
+        color: #8497ae;
+        overflow-wrap: anywhere;
+    }
+
+    .mo-movement-time {
+        white-space: nowrap;
+        font-size: 11px;
+        color: #90a0b1;
+    }
+
+    .mo-notice {
+        display: flex;
+        gap: 11px;
+        align-items: flex-start;
+        padding: 17px 19px;
+        border-radius: 12px;
+        color: #4a7297;
+        border: 1px solid #dce7f1;
+        background: #edf4fa;
+        font-size: 12px;
+        line-height: 1.7;
+    }
+
+        .mo-notice .material-symbols-outlined {
+            color: #3175b0;
+            font-size: 21px;
+        }
+
+    @@media(max-width:1200px) {
+        .mo-grid {
+            grid-template-columns: repeat(2,minmax(0,1fr));
+        }
+    }
+
+    @@media(max-width:680px) {
+        .mo-grid {
+            gap: 10px;
+        }
+
+        .mo-stat {
+            padding: 15px;
+        }
+
+        .mo-stat-value {
+            font-size: 27px;
+        }
+
+        .mo-stat-icon {
+            display: none;
+        }
+
+        .mo-heading h1 {
+            font-size: 24px;
+        }
+
+        .mo-tools,
+        .mo-search,
+        .mo-tools select {
+            width: 100%;
+        }
+
+        .mo-chart-row {
+            grid-template-columns: 115px minmax(0,1fr) 25px;
+            gap: 8px;
+        }
+
+        .mo-movement {
+            flex-wrap: wrap;
+        }
+
+        .mo-movement-time {
+            width: 100%;
+            padding-left: 53px;
+        }
+    }
+</style>
+
+<div class="mo-page">
+
+    <!-- BAŞLIK -->
+    <div class="mo-heading">
+        <div>
+            <div class="mo-eyebrow">
+                CARGOTRACK / ŞUBE OPERASYONLARI
+            </div>
+
+            <h1>@title</h1>
+            <p>@description</p>
+        </div>
+
+        <div class="mo-branch">
+            <span class="material-symbols-outlined">
+                storefront
+            </span>
+            @Model.BranchName
+        </div>
+    </div>
+
+    <!-- İSTATİSTİKLER -->
+    <div class="mo-grid">
+        <div class="mo-stat featured">
+            <div>
+                <div class="mo-stat-label">
+                    @(isDaily ? "Bugün Gelen" :
+                      isReports ? "Toplam Kargo" :
+                      "Şube Kargoları")
+                </div>
+                <div class="mo-stat-value">
+                    @(isDaily ? Model.TodayIncoming : Model.TotalCargos)
+                </div>
+                <div class="mo-stat-note">
+                    @(isDaily ? "Bugün gelen gönderiler" :
+                      "Şubeyle ilişkili gönderiler")
+                </div>
+            </div>
+            <div class="mo-stat-icon">
+                <span class="material-symbols-outlined">inventory_2</span>
+            </div>
+        </div>
+
+        <div class="mo-stat">
+            <div>
+                <div class="mo-stat-label">
+                    @(isDaily ? "Bugün Çıkan" : "Dağıtımda")
+                </div>
+                <div class="mo-stat-value">
+                    @(isDaily ? Model.TodayOutgoing : Model.OutForDelivery)
+                </div>
+                <div class="mo-stat-note">
+                    @(isDaily ? "Bugünkü çıkış hareketleri" :
+                      "Dağıtıma çıkmış gönderiler")
+                </div>
+            </div>
+            <div class="mo-stat-icon">
+                <span class="material-symbols-outlined">
+                    local_shipping
+                </span>
+            </div>
+        </div>
+
+        <div class="mo-stat">
+            <div>
+                <div class="mo-stat-label">Bugün Teslim Edilen</div>
+                <div class="mo-stat-value">
+                    @Model.DeliveredToday
+                </div>
+                <div class="mo-stat-note">
+                    Başarıyla tamamlanan teslimatlar
+                </div>
+            </div>
+            <div class="mo-stat-icon green">
+                <span class="material-symbols-outlined">task_alt</span>
+            </div>
+        </div>
+
+        <div class="mo-stat">
+            <div>
+                <div class="mo-stat-label">
+                    @(page == "problems" ? "Sorunlu / İade" : "Geciken")
+                </div>
+                <div class="mo-stat-value">
+                    @(page == "problems"
+                        ? Model.ProblematicCargos
+                        : Model.DelayedCargos)
+                </div>
+                <div class="mo-stat-note">
+                    Operasyonel takip gerektiren gönderiler
+                </div>
+            </div>
+            <div class="mo-stat-icon red">
+                <span class="material-symbols-outlined">warning</span>
+            </div>
+        </div>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success mb-3">
+            @TempData["Success"]
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger mb-3">
+            @TempData["Error"]
+        </div>
+    }
+
+    @if (showTable)
+    {
+        <!-- DAĞITIM / DOĞRULAMA / SORUNLU KARGO LİSTESİ -->
+        <div class="mo-panel">
+            <div class="mo-panel-heading">
+                <div>
+                    <h2>
+                        @(page == "distribution"
+                            ? "Dağıtım Listesi"
+                            : page == "verification"
+                                ? "Doğrulama Bekleyen Teslimatlar"
+                                : "Sorunlu Gönderi Listesi")
+                    </h2>
+                    <p>
+                        Kargoları arayın, filtreleyin ve
+                        yetkili olduğunuz işlemlere geçin.
+                    </p>
+                </div>
+
+                <div class="mo-tools">
+                    <input type="search"
+                           id="moSearch"
+                           class="mo-input mo-search"
+                           placeholder="Takip numarası veya şube ara..."
+                           aria-label="Kargo ara" />
+
+                    <select id="moStatus"
+                            class="mo-input"
+                            aria-label="Durum filtresi">
+                        <option value="">Tüm Durumlar</option>
+
+                        @foreach (var status in Model.Cargos
+                            .Select(x => x.Status)
+                            .Distinct()
+                            .OrderBy(x => (int)x))
+                        {
+                            <option value="@status">
+                                @StatusName(status)
+                            </option>
+                        }
+                    </select>
+                </div>
+            </div>
+
+            <div class="mo-scroll">
+                <table class="mo-table">
+                    <thead>
+                        <tr>
+                            <th>TAKİP NUMARASI</th>
+                            <th>GÜZERGÂH</th>
+                            <th>GÖNDERİ TİPİ</th>
+                            <th>GÜNCEL DURUM</th>
+                            <th>OLUŞTURULMA</th>
+                            <th>İŞLEMLER</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach (var cargo in Model.Cargos)
+                        {
+                            var isFinal =
+                                cargo.Status == CargoStatus.Delivered ||
+                                cargo.Status == CargoStatus.ReturnedToSender;
+
+                            <tr class="mo-data-row"
+                                data-status="@cargo.Status">
+                                <td>
+                                    <span class="mo-tracking">
+                                        @cargo.TrackingNumber
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <div class="mo-route">
+                                        @cargo.OriginBranchName
+
+                                        <span class="material-symbols-outlined">
+                                            arrow_forward
+                                        </span>
+
+                                        @cargo.DestinationBranchName
+                                    </div>
+                                </td>
+
+                                <td>@cargo.Type</td>
+
+                                <td>
+                                    <span class="mo-badge @StatusClass(cargo.Status)">
+                                        @StatusName(cargo.Status)
+                                    </span>
+                                </td>
+
+                                <td>
+                                    @cargo.CreatedDate.ToString("dd.MM.yyyy")
+                                </td>
+
+                                <td>
+                                    @if (page == "verification")
+                                    {
+                                        <a asp-controller="ManagerOperations"
+                                           asp-action="Verify"
+                                           asp-route-id="@cargo.Id"
+                                           class="mo-btn primary">
+                                            <span class="material-symbols-outlined">
+                                                verified_user
+                                            </span>
+                                            Doğrula
+                                        </a>
+                                    }
+                                    else if (isFinal)
+                                    {
+                                        <span style="color:#8aa0b6;font-size:11px">
+                                            İşlem Tamamlandı
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <a asp-controller="ManagerCargos"
+                                           asp-action="Status"
+                                           asp-route-id="@cargo.Id"
+                                           class="mo-btn">
+                                            <span class="material-symbols-outlined">
+                                                edit_square
+                                            </span>
+                                            Durumu Yönet
+                                        </a>
+                                    }
+                                </td>
+                            </tr>
+                        }
+
+                        @if (!Model.Cargos.Any())
+                        {
+                            <tr>
+                                <td colspan="6" class="mo-empty">
+                                    <span class="material-symbols-outlined">
+                                        inventory_2
+                                    </span>
+                                    Bu kategoride gönderi bulunmuyor.
+                                </td>
+                            </tr>
+                        }
+
+                        <tr id="moEmptyFilter" style="display:none">
+                            <td colspan="6" class="mo-empty">
+                                <span class="material-symbols-outlined">
+                                    search_off
+                                </span>
+                                Aramanızla eşleşen kargo bulunamadı.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="mo-footer">
+                <span id="moCount">
+                    @Model.Cargos.Count / @Model.Cargos.Count gönderi
+                </span>
+                <span>CargoTrack · @Model.BranchName</span>
+            </div>
+        </div>
+    }
+
+    @if (isDaily)
+    {
+        <!-- GÜNLÜK OPERASYON HAREKETLERİ -->
+        <div class="mo-panel">
+            <div class="mo-panel-heading">
+                <div>
+                    <h2>Son Kargo Hareketleri</h2>
+                    <p>
+                        Şubenizle ilişkili gönderilerin
+                        en son operasyon kayıtları.
+                    </p>
+                </div>
+
+                <span class="mo-badge blue">
+                    @Model.RecentMovements.Count kayıt
+                </span>
+            </div>
+
+            @foreach (var movement in Model.RecentMovements)
+            {
+                <div class="mo-movement">
+                    <div class="mo-movement-icon">
+                        <span class="material-symbols-outlined">
+                            @icon
+                        </span>
+                    </div>
+
+                    <div class="mo-movement-main">
+                        <div class="mo-movement-number">
+                            @movement.TrackingNumber
+                        </div>
+
+                        <div class="mo-movement-desc">
+                            @StatusName(movement.Status)
+
+                            @if (!string.IsNullOrWhiteSpace(movement.Description))
+                            {
+                                <span> · @movement.Description</span>
+                            }
+                        </div>
+                    </div>
+
+                    <div class="mo-movement-time">
+                        @movement.MovementDate.ToString("dd.MM.yyyy HH:mm")
+                    </div>
+                </div>
+            }
+
+            @if (!Model.RecentMovements.Any())
+            {
+                <div class="mo-empty">
+                    Henüz hareket kaydı bulunmuyor.
+                </div>
+            }
+        </div>
+    }
+
+    @if (isReports)
+    {
+        <!-- ŞUBE RAPORU -->
+        <div class="mo-grid">
+            <div class="mo-stat">
+                <div>
+                    <div class="mo-stat-label">Teslim Edilen Toplam</div>
+                    <div class="mo-stat-value">@completedCount</div>
+                    <div class="mo-stat-note">Tamamlanan gönderiler</div>
+                </div>
+                <div class="mo-stat-icon green">
+                    <span class="material-symbols-outlined">check_circle</span>
+                </div>
+            </div>
+
+            <div class="mo-stat">
+                <div>
+                    <div class="mo-stat-label">İade Edilen Toplam</div>
+                    <div class="mo-stat-value">@returnedCount</div>
+                    <div class="mo-stat-note">Göndericiye geri dönenler</div>
+                </div>
+                <div class="mo-stat-icon red">
+                    <span class="material-symbols-outlined">assignment_return</span>
+                </div>
+            </div>
+
+            <div class="mo-stat">
+                <div>
+                    <div class="mo-stat-label">
+                        Tamamlanan Sonuçlarda Teslimat Oranı
+                    </div>
+                    <div class="mo-stat-value">
+                        %@deliveryRate.ToString("0.#")
+                    </div>
+                    <div class="mo-stat-note">
+                        Teslim / (Teslim + İade)
+                    </div>
+                </div>
+                <div class="mo-stat-icon green">
+                    <span class="material-symbols-outlined">trending_up</span>
+                </div>
+            </div>
+
+            <div class="mo-stat">
+                <div>
+                    <div class="mo-stat-label">Geciken Gönderi</div>
+                    <div class="mo-stat-value">@Model.DelayedCargos</div>
+                    <div class="mo-stat-note">SLA süresi geçenler</div>
+                </div>
+                <div class="mo-stat-icon red">
+                    <span class="material-symbols-outlined">schedule</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="mo-panel">
+            <div class="mo-panel-heading">
+                <div>
+                    <h2>Kargo Durum Dağılımı</h2>
+                    <p>
+                        Şubenize gelen veya şubenizden çıkan
+                        tüm gönderilerin anlık durumları.
+                    </p>
+                </div>
+
+                <span class="mo-badge blue">
+                    @Model.TotalCargos gönderi
+                </span>
+            </div>
+
+            <div class="mo-chart-list">
+                @foreach (var item in Model.StatusSummary)
+                {
+                    <div class="mo-chart-row">
+                        <span class="mo-chart-name">
+                            @StatusName(item.Status)
+                        </span>
+
+                        <div class="mo-chart-track">
+                            <div class="mo-chart-fill"
+                                 style="width:@(item.Percentage.ToString(System.Globalization.CultureInfo.InvariantCulture))%">
+                            </div>
+                        </div>
+
+                        <span class="mo-chart-number">
+                            @item.Count
+                        </span>
+                    </div>
+                }
+
+                @if (!Model.StatusSummary.Any())
+                {
+                    <div class="mo-empty">
+                        Rapora dahil edilecek kargo bulunamadı.
+                    </div>
+                }
+            </div>
+        </div>
+    }
+
+    <div class="mo-notice">
+        <span class="material-symbols-outlined">
+            info
+        </span>
+        <div>
+            Bu ekrandaki bilgiler yalnızca bağlı olduğunuz
+            şubenin operasyonlarıyla ilişkilidir.
+            Kargo durum değişiklikleri yetkilendirme ve
+            iş kuralları çerçevesinde gerçekleştirilir.
+        </div>
+    </div>
+</div>
+
+@if (showTable)
+{
+    <script>
+        (function() {
+            const search = document.getElementById("moSearch");
+            const status = document.getElementById("moStatus");
+            const rows = Array.from(
+                document.querySelectorAll(".mo-data-row")
+            );
+            const empty = document.getElementById("moEmptyFilter");
+            const count = document.getElementById("moCount");
+
+            function filterRows() {
+                const query = search.value
+                    .trim()
+                    .toLocaleLowerCase("tr-TR");
+
+                let shown = 0;
+
+                rows.forEach(row => {
+                    const text = row.textContent
+                        .toLocaleLowerCase("tr-TR");
+
+                    const matchesText = text.includes(query);
+                    const matchesStatus = !status.value ||
+                        status.value === row.dataset.status;
+
+                    const visible = matchesText && matchesStatus;
+
+                    row.style.display = visible ? "" : "none";
+
+                    if (visible) shown++;
+                });
+
+                empty.style.display =
+                    rows.length > 0 && shown === 0 ? "" : "none";
+
+                count.textContent =
+                    shown + " / " + rows.length + " gönderi";
+            }
+
+            search.addEventListener("input", filterRows);
+            status.addEventListener("change", filterRows);
+        })();
+    </script>
+}

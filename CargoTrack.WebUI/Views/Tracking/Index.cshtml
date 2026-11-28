@@ -1,279 +1,538 @@
-﻿<!DOCTYPE html>
+﻿@{
+    Layout = null;
+    ViewData["Title"] = "Kargo Takip";
+}
 
+<!DOCTYPE html>
 <html lang="tr">
 <head>
     <meta charset="utf-8" />
-    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
-    <title>CargoTrack - Kargo Takip</title>
-    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;700&amp;display=swap" rel="stylesheet" />
-    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet" />
-    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet" />
-    <script id="tailwind-config">
-            tailwind.config = {
-                darkMode: "class",
-                theme: {
-                    extend: {
-                        "colors": {
-                            "surface-container-high": "#dce9ff",
-                            "tertiary-container": "#171e24",
-                            "tertiary-fixed": "#dce3eb",
-                            "on-surface-variant": "#43474e",
-                            "on-secondary-container": "#603100",
-                            "outline": "#74777e",
-                            "secondary-fixed": "#ffdcc3",
-                            "secondary": "#904d00",
-                            "background": "#f8f9ff",
-                            "inverse-on-surface": "#eaf1ff",
-                            "error": "#ba1a1a",
-                            "on-background": "#0b1c30",
-                            "on-tertiary-fixed-variant": "#40484e",
-                            "on-primary-fixed-variant": "#2f4868",
-                            "surface-bright": "#f8f9ff",
-                            "primary-fixed-dim": "#afc8ee",
-                            "primary-fixed": "#d3e3ff",
-                            "on-secondary-fixed": "#2f1500",
-                            "primary-container": "#001e3c",
-                            "surface-container-highest": "#d3e4fe",
-                            "on-primary-fixed": "#001c39",
-                            "primary": "#00040c",
-                            "on-primary": "#ffffff",
-                            "secondary-fixed-dim": "#ffb77d",
-                            "surface-variant": "#d3e4fe",
-                            "surface-dim": "#cbdbf5",
-                            "error-container": "#ffdad6",
-                            "on-tertiary-container": "#7f868d",
-                            "on-secondary-fixed-variant": "#6e3900",
-                            "outline-variant": "#c4c6ce",
-                            "surface-container": "#e5eeff",
-                            "inverse-surface": "#213145",
-                            "on-primary-container": "#6f87aa",
-                            "tertiary-fixed-dim": "#c0c7cf",
-                            "on-tertiary-fixed": "#151c22",
-                            "on-surface": "#0b1c30",
-                            "on-tertiary": "#ffffff",
-                            "surface-container-low": "#eff4ff",
-                            "inverse-primary": "#afc8ee",
-                            "on-error-container": "#93000a",
-                            "surface-tint": "#486081",
-                            "surface-container-lowest": "#ffffff",
-                            "on-error": "#ffffff",
-                            "surface": "#f8f9ff",
-                            "tertiary": "#000307",
-                            "secondary-container": "#fd8b00",
-                            "on-secondary": "#ffffff"
-                        },
-                        "borderRadius": {
-                            "DEFAULT": "0.25rem",
-                            "lg": "0.5rem",
-                            "xl": "0.75rem",
-                            "full": "9999px"
-                        },
-                        "spacing": {
-                            "section-padding": "4rem",
-                            "container-max-width": "1200px",
-                            "stack-sm": "0.5rem",
-                            "stack-md": "1rem",
-                            "stack-lg": "2rem",
-                            "gutter": "1.5rem",
-                            "margin-mobile": "1rem"
-                        },
-                        "fontFamily": {
-                            "status-label": ["Hanken Grotesk"],
-                            "body-lg": ["Hanken Grotesk"],
-                            "headline-lg-mobile": ["Hanken Grotesk"],
-                            "headline-md": ["Hanken Grotesk"],
-                            "headline-lg": ["Hanken Grotesk"],
-                            "body-md": ["Hanken Grotesk"],
-                            "headline-xl": ["Hanken Grotesk"],
-                            "label-caps": ["Hanken Grotesk"]
-                        },
-                        "fontSize": {
-                            "status-label": ["13px", { "lineHeight": "18px", "fontWeight": "600" }],
-                            "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }],
-                            "headline-lg-mobile": ["28px", { "lineHeight": "36px", "fontWeight": "600" }],
-                            "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
-                            "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
-                            "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
-                            "headline-xl": ["40px", { "lineHeight": "48px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
-                            "label-caps": ["12px", { "lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "700" }]
-                        }
-                    }
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Kargo Takip | CargoTrack</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
+
+    <style>
+            * {
+                box-sizing: border-box;
+            }
+
+            body {
+                margin: 0;
+                font-family: 'Inter', sans-serif;
+                color: #10233b;
+                background: #f6f8fd;
+                min-height: 100vh;
+                display: flex;
+                flex-direction: column;
+            }
+
+
+            a {
+                text-decoration: none;
+            }
+
+            .material-symbols-outlined {
+                vertical-align: middle;
+            }
+
+            .ct-nav {
+                height: 80px;
+                background: #fff;
+                border-bottom: 1px solid #e4eaf3;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                padding: 0 max(5%, calc((100% - 1260px)/2));
+            }
+
+            .ct-logo {
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                font-size: 22px;
+                color: #10233b;
+                font-weight: 800;
+                letter-spacing: -.7px;
+            }
+
+            .ct-logo-icon {
+                background: #fd8b00;
+                color: #10233b;
+                width: 41px;
+                height: 41px;
+                display: grid;
+                place-items: center;
+                border-radius: 11px;
+            }
+
+            .ct-nav-actions {
+                display: flex;
+                gap: 11px;
+            }
+
+            .ct-nav-link {
+                padding: 12px 17px;
+                border: 1px solid #e0e7f1;
+                border-radius: 9px;
+                color: #31516e;
+                font-weight: 700;
+                font-size: 12px;
+            }
+
+                .ct-nav-link.primary {
+                    background: #10233b;
+                    color: white;
+                    border-color: #10233b;
+                }
+
+            .ct-main {
+                width: 100%;
+                max-width: 1260px;
+                margin: 0 auto;
+                padding: 65px 25px 75px;
+                flex: 1;
+            }
+
+            .ct-hero {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 55px;
+                align-items: center;
+                margin-bottom: 48px;
+            }
+
+            .ct-tag {
+                display: inline-flex;
+                align-items: center;
+                gap: 8px;
+                border: 1px solid #ffd69f;
+                color: #b66c00;
+                background: #fff4e5;
+                border-radius: 30px;
+                padding: 9px 13px;
+                font-size: 11px;
+                font-weight: 800;
+                letter-spacing: .4px;
+            }
+
+                .ct-tag::before {
+                    content: "";
+                    width: 7px;
+                    height: 7px;
+                    border-radius: 50%;
+                    background: #fd8b00;
+                }
+
+            .ct-hero h1 {
+                font-size: clamp(38px, 4vw, 61px);
+                letter-spacing: -2.8px;
+                line-height: 1.14;
+                margin: 24px 0;
+                font-weight: 800;
+            }
+
+                .ct-hero h1 span {
+                    color: #fd8b00;
+                }
+
+            .ct-description {
+                color: #7d91a8;
+                font-size: 15px;
+                line-height: 1.9;
+                max-width: 475px;
+            }
+
+            .ct-features {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 19px;
+                margin-top: 29px;
+            }
+
+            .ct-feature {
+                display: flex;
+                align-items: center;
+                gap: 7px;
+                font-size: 12px;
+                color: #435e7c;
+                font-weight: 700;
+            }
+
+                .ct-feature .material-symbols-outlined {
+                    font-size: 19px;
+                    color: #0caa72;
+                }
+
+            .ct-search-panel {
+                padding: 32px;
+                border: 1px solid #e1e8f2;
+                border-radius: 20px;
+                background: white;
+                box-shadow: 0 20px 70px rgba(16,35,59,.05);
+            }
+
+            .ct-panel-icon {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                width: 55px;
+                height: 55px;
+                min-width: 55px;
+                border-radius: 15px;
+                color: #eb8800;
+                background: #fff1de;
+                margin-bottom: 22px;
+            }
+
+                .ct-panel-icon .material-symbols-outlined {
+                    font-size: 29px;
+                    line-height: 1;
+                    display: block;
+                }
+
+            .ct-search-panel h2 {
+                font-size: 24px;
+                font-weight: 800;
+                margin: 0 0 9px;
+                letter-spacing: -.6px;
+            }
+
+            .ct-search-panel p {
+                color: #889bb0;
+                font-size: 13px;
+                line-height: 1.8;
+                margin: 0 0 26px;
+            }
+
+            .ct-label {
+                display: block;
+                font-size: 12px;
+                font-weight: 800;
+                color: #2a4764;
+                margin-bottom: 10px;
+            }
+
+            .ct-input {
+                display: block;
+                width: 100%;
+                background: #f8fafd;
+                color: #183a5c;
+                border: 1px solid #dce5f0;
+                border-radius: 10px;
+                padding: 17px 16px;
+                outline: none;
+                font-size: 14px;
+                font-family: inherit;
+                font-weight: 600;
+                letter-spacing: .5px;
+            }
+
+                .ct-input:focus {
+                    border-color: #fd8b00;
+                    box-shadow: 0 0 0 4px rgba(253,139,0,.1);
+                }
+
+            .ct-submit {
+                width: 100%;
+                margin-top: 16px;
+                padding: 17px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 10px;
+                border: none;
+                border-radius: 10px;
+                background: #fd8b00;
+                color: #10233b;
+                cursor: pointer;
+                font-family: inherit;
+                font-size: 14px;
+                font-weight: 800;
+                transition: background .2s;
+            }
+
+                .ct-submit:hover {
+                    background: #e78100;
+                }
+
+            .ct-hint {
+                color: #93a3b5;
+                font-size: 11px;
+                margin-top: 16px;
+                line-height: 1.7;
+                text-align: center;
+            }
+
+            .ct-error {
+                color: #b73544;
+                background: #fff0f2;
+                border: 1px solid #f9d5da;
+                border-radius: 9px;
+                padding: 13px 15px;
+                margin-bottom: 18px;
+                font-size: 12px;
+                line-height: 1.7;
+            }
+
+            .ct-section-head {
+                text-align: center;
+                margin-bottom: 26px;
+            }
+
+                .ct-section-head h2 {
+                    font-size: 25px;
+                    margin: 0 0 9px;
+                    letter-spacing: -.6px;
+                }
+
+                .ct-section-head p {
+                    color: #899db4;
+                    font-size: 13px;
+                }
+
+            .ct-steps {
+                display: grid;
+                grid-template-columns: repeat(3,1fr);
+                gap: 19px;
+            }
+
+            .ct-step {
+                border: 1px solid #e2e9f3;
+                background: white;
+                border-radius: 15px;
+                padding: 25px;
+            }
+
+            .ct-step-icon {
+                width: 46px;
+                height: 46px;
+                display: grid;
+                place-items: center;
+                background: #fff1df;
+                border-radius: 12px;
+                color: #ec8900;
+                margin-bottom: 18px;
+            }
+
+            .ct-step h3 {
+                font-size: 15px;
+                font-weight: 800;
+                margin: 0 0 10px;
+            }
+
+            .ct-step p {
+                color: #889bb0;
+                font-size: 12px;
+                line-height: 1.8;
+                margin: 0;
+            }
+
+            .ct-footer {
+                background: #10233b;
+                color: #a6bed8;
+                padding: 23px 5%;
+                text-align: center;
+                font-size: 12px;
+            }
+
+            @@media(max-width:850px) {
+                .ct-hero {
+                    grid-template-columns: 1fr;
+                    gap: 30px;
+                }
+
+                .ct-main {
+                    padding-top: 40px;
+                }
+
+                .ct-steps {
+                    grid-template-columns: 1fr;
+                }
+
+                .ct-search-panel {
+                    padding: 23px;
+                }
+
+                .ct-nav {
+                    padding: 0 18px;
                 }
             }
-    </script>
-    <style>
-            body { font-family: 'Hanken Grotesk', sans-serif; background-color: #f8f9ff; color: #0b1c30; }
-            .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
-            .filled-icon { font-variation-settings: 'FILL' 1; }
+
+            @@media(max-width:480px) {
+                .ct-nav-link:first-child {
+                    display: none;
+                }
+
+                .ct-hero h1 {
+                    font-size: 39px;
+                    letter-spacing: -1.5px;
+                }
+
+                .ct-main {
+                    padding: 28px 15px 50px;
+                }
+            }
     </style>
 </head>
-<body class="min-h-screen flex flex-col">
-    <!-- TopNavBar -->
-    <nav class="bg-surface dark:bg-primary-container font-body-md text-body-md docked full-width top-0 border-b border-outline-variant dark:border-on-primary-container shadow-sm">
-        <div class="flex justify-between items-center px-gutter py-4 max-w-container-max-width mx-auto">
-            <div class="flex items-center gap-2">
-                <span class="material-symbols-outlined text-primary dark:text-primary-fixed">package_2</span>
-                <span class="font-headline-md text-headline-md font-bold text-on-background dark:text-surface-bright">CargoTrack</span>
-            </div>
-            <div class="hidden md:flex gap-6 items-center">
-                <a class="text-on-surface-variant dark:text-on-primary-container hover:text-primary dark:hover:text-primary-fixed hover:bg-surface-container-low dark:hover:bg-tertiary-container transition-colors px-2 py-1 rounded" href="#">Ana Sayfa</a>
-                <a class="text-secondary dark:text-secondary-fixed-dim font-bold border-b-2 border-secondary pb-1" href="#">Kargo Takip</a>
-                <a class="text-on-surface-variant dark:text-on-primary-container hover:text-primary dark:hover:text-primary-fixed hover:bg-surface-container-low dark:hover:bg-tertiary-container transition-colors px-2 py-1 rounded" href="#">Şubelerimiz</a>
-                <a class="text-on-surface-variant dark:text-on-primary-container hover:text-primary dark:hover:text-primary-fixed hover:bg-surface-container-low dark:hover:bg-tertiary-container transition-colors px-2 py-1 rounded" href="#">Hizmetlerimiz</a>
-                <a class="text-on-surface-variant dark:text-on-primary-container hover:text-primary dark:hover:text-primary-fixed hover:bg-surface-container-low dark:hover:bg-tertiary-container transition-colors px-2 py-1 rounded" href="#">Hakkımızda</a>
-                <a class="text-on-surface-variant dark:text-on-primary-container hover:text-primary dark:hover:text-primary-fixed hover:bg-surface-container-low dark:hover:bg-tertiary-container transition-colors px-2 py-1 rounded" href="#">İletişim</a>
-            </div>
-            <button class="bg-primary-container text-on-primary px-6 py-2.5 rounded-DEFAULT font-semibold flex items-center gap-2 scale-95 active:opacity-80 transition-transform hover:bg-primary">
-                <span class="material-symbols-outlined text-sm">send</span>
-                Kargo Gönder
-            </button>
-        </div>
-    </nav>
-    <!-- Main Content -->
-    <main class="flex-grow max-w-container-max-width mx-auto w-full px-margin-mobile md:px-gutter py-section-padding">
-        <!-- Header Section -->
-        <div class="text-center mb-stack-lg">
-            <h1 class="font-headline-xl text-headline-xl text-on-background mb-4">Kargo Takip</h1>
-            <p class="font-body-lg text-body-lg text-on-surface-variant">Takip numaranızı girerek gönderinizin güncel durumunu görüntüleyebilirsiniz.</p>
-        </div>
-        <!-- Search Card -->
-        <div class="bg-white rounded-lg shadow-sm border border-outline-variant p-6 md:p-8 max-w-3xl mx-auto mb-section-padding relative overflow-hidden">
-            <div class="absolute -right-16 -top-16 opacity-5 pointer-events-none">
-                <span class="material-symbols-outlined text-[200px] text-primary">local_shipping</span>
-            </div>
-            <div class="flex items-center gap-3 mb-6 relative z-10">
-                <div class="w-12 h-12 rounded-full bg-surface-container flex items-center justify-center text-primary">
-                    <span class="material-symbols-outlined">inventory_2</span>
-                </div>
-                <h2 class="font-headline-md text-headline-md text-on-background">Kargo Takip Numarası</h2>
-            </div>
-            <form asp-controller="Tracking"
-                  asp-action="Result"
-                  method="get"
-                  class="flex flex-col md:flex-row gap-4 relative z-10">
-                <input class="flex-grow border border-outline-variant rounded-DEFAULT px-4 py-3 font-body-md text-on-surface focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-shadow bg-surface-bright placeholder:text-outline h-[48px]" 
-                       name="trackingNumber"
-                       required
-                       placeholder="Örn: MYC-2026-849251" />
-                <button class="bg-secondary-container text-on-primary px-8 py-3 rounded-DEFAULT font-semibold flex items-center justify-center gap-2 hover:bg-opacity-90 transition-opacity h-[48px] whitespace-nowrap shadow-sm hover:shadow-md" type="submit">
-                    <span class="material-symbols-outlined text-sm font-bold">search</span>
-                    Gönderiyi Sorgula
-                </button>
-            </form>
-        </div>
-        <!-- Recent Tracking & Help Section Grid -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter">
-            <!-- Left Column: Recent Shipments -->
-            <div class="lg:col-span-8">
-                <h3 class="font-headline-md text-headline-md text-on-background mb-stack-md">Son Sorgulanan Gönderiler</h3>
-                <div class="flex flex-col gap-4">
-                    <!-- Item 1: In Transit -->
-                    <div class="bg-white rounded-lg border border-outline-variant p-5 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 hover:shadow-sm transition-shadow group cursor-pointer border-l-4 border-l-surface-tint">
-                        <div>
-                            <div class="flex items-center gap-3 mb-2">
-                                <span class="font-body-md text-body-md font-bold text-on-background">CGT2026001458</span>
-                                <span class="bg-surface-container-high text-primary-container px-2 py-1 rounded-full font-status-label text-status-label flex items-center gap-1">
-                                    <span class="material-symbols-outlined text-[14px]">local_shipping</span>
-                                    Dağıtıma Çıktı
-                                </span>
-                            </div>
-                            <div class="flex items-center gap-2 text-on-surface-variant font-body-md text-body-md">
-                                <span>İstanbul</span>
-                                <span class="material-symbols-outlined text-sm">arrow_forward</span>
-                                <span>Ankara</span>
-                            </div>
-                        </div>
-                        <div class="text-right md:text-right text-left w-full md:w-auto mt-2 md:mt-0 pt-4 md:pt-0 border-t border-outline-variant md:border-none">
-                            <div class="text-on-surface-variant text-sm mb-1">Tahmini Teslimat</div>
-                            <div class="flex items-center md:justify-end gap-1 font-body-md text-body-md font-bold text-on-background">
-                                <span class="material-symbols-outlined text-sm">calendar_month</span>
-                                20 Ağustos 2026
-                            </div>
-                        </div>
-                    </div>
-                    <!-- Item 2: Transfer -->
-                    <div class="bg-white rounded-lg border border-outline-variant p-5 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 hover:shadow-sm transition-shadow group cursor-pointer border-l-4 border-l-secondary-container">
-                        <div>
-                            <div class="flex items-center gap-3 mb-2">
-                                <span class="font-body-md text-body-md font-bold text-on-background">CGT2026001287</span>
-                                <span class="bg-[#fff3e0] text-[#e65100] px-2 py-1 rounded-full font-status-label text-status-label flex items-center gap-1">
-                                    <span class="material-symbols-outlined text-[14px]">swap_horiz</span>
-                                    Transfer Merkezinde
-                                </span>
-                            </div>
-                            <div class="flex items-center gap-2 text-on-surface-variant font-body-md text-body-md">
-                                <span>İzmir</span>
-                                <span class="material-symbols-outlined text-sm">arrow_forward</span>
-                                <span>Bursa</span>
-                            </div>
-                        </div>
-                        <div class="text-right md:text-right text-left w-full md:w-auto mt-2 md:mt-0 pt-4 md:pt-0 border-t border-outline-variant md:border-none">
-                            <div class="text-on-surface-variant text-sm mb-1">Son İşlem Tarihi</div>
-                            <div class="flex items-center md:justify-end gap-1 font-body-md text-body-md font-bold text-on-background">
-                                <span class="material-symbols-outlined text-sm">schedule</span>
-                                18 Ağustos 2026
-                            </div>
-                        </div>
-                    </div>
-                    <!-- Item 3: Delivered -->
-                    <div class="bg-white rounded-lg border border-outline-variant p-5 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 hover:shadow-sm transition-shadow group cursor-pointer border-l-4 border-l-[#4caf50]">
-                        <div>
-                            <div class="flex items-center gap-3 mb-2">
-                                <span class="font-body-md text-body-md font-bold text-on-background">CGT2026000974</span>
-                                <span class="bg-[#e8f5e9] text-[#2e7d32] px-2 py-1 rounded-full font-status-label text-status-label flex items-center gap-1">
-                                    <span class="material-symbols-outlined text-[14px]">check_circle</span>
-                                    Teslim Edildi
-                                </span>
-                            </div>
-                            <div class="flex items-center gap-2 text-on-surface-variant font-body-md text-body-md">
-                                <span>Antalya</span>
-                                <span class="material-symbols-outlined text-sm">arrow_forward</span>
-                                <span>İstanbul</span>
-                            </div>
-                        </div>
-                        <div class="text-right md:text-right text-left w-full md:w-auto mt-2 md:mt-0 pt-4 md:pt-0 border-t border-outline-variant md:border-none">
-                            <div class="text-on-surface-variant text-sm mb-1">Teslim Tarihi</div>
-                            <div class="flex items-center md:justify-end gap-1 font-body-md text-body-md font-bold text-[#2e7d32]">
-                                <span class="material-symbols-outlined text-sm">done_all</span>
-                                15 Ağustos 2026
-                            </div>
-                        </div>
-                    </div>
+<body>
+
+    <header class="ct-nav">
+        <a asp-controller="Tracking" asp-action="Index"
+           class="ct-logo">
+            <span class="ct-logo-icon">
+                <span class="material-symbols-outlined">package_2</span>
+            </span>
+            CargoTrack
+        </a>
+        <nav class="ct-nav-actions">
+            <a asp-controller="Tracking" asp-action="Index"
+               class="ct-nav-link">Kargo Takip</a>
+            <a asp-controller="Account" asp-action="Login"
+               class="ct-nav-link primary">Hesabım</a>
+        </nav>
+    </header>
+
+    <main class="ct-main">
+
+        <section class="ct-hero">
+            <div>
+                <span class="ct-tag">
+                    AKILLI KARGO TAKİP SİSTEMİ
+                </span>
+
+                <h1>
+                    Kargonuz nerede?
+                    <br />
+                    <span>Her adımı takip edin.</span>
+                </h1>
+
+                <p class="ct-description">
+                    Gönderinizin çıkış şubesinden teslimat
+                    noktasına kadar tüm yolculuğunu
+                    anlık olarak takip edin.
+                    Tek ihtiyacınız takip numaranız.
+                </p>
+
+                <div class="ct-features">
+                    <span class="ct-feature">
+                        <span class="material-symbols-outlined">check_circle</span>
+                        Ücretsiz sorgulama
+                    </span>
+                    <span class="ct-feature">
+                        <span class="material-symbols-outlined">check_circle</span>
+                        Üyelik gerektirmez
+                    </span>
+                    <span class="ct-feature">
+                        <span class="material-symbols-outlined">check_circle</span>
+                        Güncel kargo hareketleri
+                    </span>
                 </div>
             </div>
-            <!-- Right Column: Help Card -->
-            <div class="lg:col-span-4 mt-stack-lg lg:mt-0 lg:pt-14">
-                <div class="bg-surface-container-low rounded-xl p-6 relative overflow-hidden h-full flex flex-col border border-surface-container shadow-sm">
-                    <!-- Decorative large icon -->
-                    <div class="absolute -right-4 -top-4 opacity-10 pointer-events-none">
-                        <span class="material-symbols-outlined text-[120px]">help</span>
+
+            <div class="ct-search-panel">
+
+                <div class="ct-panel-icon">
+                    <span class="material-symbols-outlined">search</span>
+                </div>
+
+
+                <h2>Gönderinizi sorgulayın</h2>
+                <p>
+                    Takip numaranızı girerek gönderinizin
+                    durumunu ve hareket geçmişini görüntüleyin.
+                </p>
+
+                @if (TempData["Error"] != null)
+                {
+                    <div class="ct-error" role="alert">
+                        <span class="material-symbols-outlined"
+                              style="font-size:17px;margin-right:5px">
+                            error
+                        </span>
+                        @TempData["Error"]
                     </div>
-                    <div class="w-10 h-10 rounded-full bg-primary-fixed flex items-center justify-center text-primary-container mb-4 relative z-10 shadow-sm">
-                        <span class="material-symbols-outlined text-lg">lightbulb</span>
+                }
+
+                <form asp-controller="Tracking"
+                      asp-action="Result"
+                      method="get">
+
+                    <label for="trackingNumber" class="ct-label">
+                        Kargo Takip Numarası
+                    </label>
+
+                    <input type="text"
+                           id="trackingNumber"
+                           name="trackingNumber"
+                           class="ct-input"
+                           placeholder="Örn. MYC-2026-613587"
+                           maxlength="50"
+                           autocomplete="off"
+                           spellcheck="false"
+                           required />
+
+                    <button type="submit" class="ct-submit">
+                        <span class="material-symbols-outlined">search</span>
+                        Kargomu Sorgula
+                        <span class="material-symbols-outlined">arrow_forward</span>
+                    </button>
+                </form>
+
+                <div class="ct-hint">
+                    Takip numaranızı gönderi makbuzunuzdan
+                    öğrenebilirsiniz.
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <div class="ct-section-head">
+                <h2>Kargo takibi nasıl çalışır?</h2>
+                <p>Gönderinizin durumunu üç adımda öğrenin.</p>
+            </div>
+
+            <div class="ct-steps">
+                <div class="ct-step">
+                    <div class="ct-step-icon">
+                        <span class="material-symbols-outlined">pin</span>
                     </div>
-                    <h3 class="font-headline-md text-headline-md text-on-background mb-3 relative z-10">Takip numaramı nereden bulabilirim?</h3>
-                    <p class="font-body-md text-body-md text-on-surface-variant mb-6 relative z-10 flex-grow">
-                        Gönderi oluşturulduğunda size SMS veya e-posta ile iletilen <strong class="text-on-background font-semibold">13 haneli alfabetik ve sayısal karakterlerden</strong> oluşan kodu kullanabilirsiniz.
+                    <h3>1. Takip Numaranızı Girin</h3>
+                    <p>
+                        Size verilen kargo takip numarasını
+                        sorgulama alanına yazın.
                     </p>
-                    <a class="text-primary font-bold text-sm flex items-center gap-1 hover:underline relative z-10 mt-auto" href="#">
-                        Destek Merkezi'ne Git
-                        <span class="material-symbols-outlined text-sm">open_in_new</span>
-                    </a>
+                </div>
+
+                <div class="ct-step">
+                    <div class="ct-step-icon">
+                        <span class="material-symbols-outlined">travel_explore</span>
+                    </div>
+                    <h3>2. Güncel Durumu Görün</h3>
+                    <p>
+                        Kargonuzun bulunduğu aşamayı
+                        ve şubeler arasındaki yolculuğunu inceleyin.
+                    </p>
+                </div>
+
+                <div class="ct-step">
+                    <div class="ct-step-icon">
+                        <span class="material-symbols-outlined">task_alt</span>
+                    </div>
+                    <h3>3. Teslimatı Takip Edin</h3>
+                    <p>
+                        Gönderinizin teslim veya iade
+                        sürecini hareket geçmişinden öğrenin.
+                    </p>
                 </div>
             </div>
-        </div>
+        </section>
     </main>
-    <!-- Footer -->
-    <footer class="bg-primary-container dark:bg-primary font-body-md text-body-md full-width bottom flex flex-col md:flex-row justify-between items-center px-gutter py-8 w-full mt-auto">
-        <div class="text-surface-bright font-body-md text-body-md mb-4 md:mb-0 opacity-90">
-            © 2024 CargoTrack Lojistik A.Ş. Tüm hakları saklıdır.
-        </div>
-        <div class="flex flex-wrap gap-4 md:gap-6 justify-center">
-            <a class="text-on-primary-container dark:text-primary-fixed-dim opacity-80 hover:opacity-100 hover:text-secondary-container dark:hover:text-secondary-fixed transition-colors" href="#">Gizlilik Politikası</a>
-            <a class="text-on-primary-container dark:text-primary-fixed-dim opacity-80 hover:opacity-100 hover:text-secondary-container dark:hover:text-secondary-fixed transition-colors" href="#">Kullanım Şartları</a>
-            <a class="text-on-primary-container dark:text-primary-fixed-dim opacity-80 hover:opacity-100 hover:text-secondary-container dark:hover:text-secondary-fixed transition-colors" href="#">KVKK Aydınlatma Metni</a>
-            <a class="text-on-primary-container dark:text-primary-fixed-dim opacity-80 hover:opacity-100 hover:text-secondary-container dark:hover:text-secondary-fixed transition-colors" href="#">Sıkça Sorulan Sorular</a>
-        </div>
+
+    <footer class="ct-footer">
+        © @DateTime.Now.Year CargoTrack · Kargo Takip Sistemi
     </footer>
-</body></html>
+
+</body>
+</html>

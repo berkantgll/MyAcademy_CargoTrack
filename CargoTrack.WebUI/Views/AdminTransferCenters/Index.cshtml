@@ -1,0 +1,459 @@
+﻿@model List<CargoTrack.DTO.TransferCenterDtos.TransferCenterDto>
+
+@{
+    Layout = "_PanelLayout";
+    ViewData["Title"] = "Transfer Merkezleri";
+
+    var centers = Model ??
+        new List<CargoTrack.DTO.TransferCenterDtos.TransferCenterDto>();
+
+    var activeCount = centers.Count(x => x.IsActive);
+    var cityCount = centers
+        .Select(x => x.CenterCity)
+        .Distinct(StringComparer.OrdinalIgnoreCase)
+        .Count();
+}
+
+<style>
+    .tc-page {
+        color: #0b1c30;
+        padding-bottom: 32px;
+    }
+
+    .tc-header {
+        margin-bottom: 24px;
+    }
+
+    .tc-eyebrow {
+        color: #fd8b00;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 1px;
+    }
+
+    .tc-title {
+        font-size: 30px;
+        font-weight: 800;
+        margin: 8px 0;
+        color: #0b1c30;
+    }
+
+    .tc-subtitle {
+        color: #8295ae;
+        font-size: 13px;
+    }
+
+    .tc-stats {
+        display: grid;
+        grid-template-columns: repeat(4,1fr);
+        gap: 16px;
+        margin-bottom: 22px;
+    }
+
+    .tc-stat {
+        background: #fff;
+        border: 1px solid #e1e8f2;
+        border-radius: 15px;
+        padding: 22px;
+    }
+
+        .tc-stat small {
+            display: block;
+            color: #8093ac;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .tc-stat strong {
+            display: block;
+            color: #10243d;
+            font-size: 30px;
+            margin-top: 10px;
+        }
+
+    .tc-grid {
+        display: grid;
+        grid-template-columns: 1.6fr 1fr;
+        gap: 20px;
+        align-items: start;
+    }
+
+    .tc-card {
+        background: #fff;
+        border: 1px solid #e1e8f2;
+        border-radius: 16px;
+        overflow: hidden;
+    }
+
+    .tc-card-head {
+        padding: 21px 23px;
+        border-bottom: 1px solid #eaf0f6;
+    }
+
+        .tc-card-head h2 {
+            margin: 0;
+            font-size: 17px;
+            font-weight: 800;
+            color: #10243d;
+        }
+
+        .tc-card-head p {
+            margin: 6px 0 0;
+            color: #8497ad;
+            font-size: 12px;
+        }
+
+    .tc-form {
+        padding: 23px;
+    }
+
+    .tc-field {
+        margin-bottom: 16px;
+    }
+
+        .tc-field label {
+            display: block;
+            font-size: 12px;
+            font-weight: 800;
+            margin-bottom: 8px;
+            color: #405873;
+        }
+
+    .tc-input {
+        display: block;
+        width: 100%;
+        min-height: 46px;
+        padding: 11px 13px;
+        border: 1px solid #dfe7f1;
+        border-radius: 10px;
+        background: #fbfcff;
+        color: #183754;
+        font-size: 13px;
+    }
+
+        .tc-input:focus {
+            outline: none;
+            border-color: #fd8b00;
+            box-shadow: 0 0 0 3px rgba(253,139,0,.12);
+        }
+
+    .tc-btn {
+        border: 0;
+        border-radius: 10px;
+        background: #fd8b00;
+        color: #0b1c30;
+        padding: 13px 19px;
+        font-size: 12px;
+        font-weight: 800;
+        cursor: pointer;
+    }
+
+        .tc-btn:hover {
+            background: #f5a023;
+        }
+
+    .tc-table-wrap {
+        overflow-x: auto;
+    }
+
+    .tc-table {
+        width: 100%;
+        min-width: 660px;
+        border-collapse: collapse;
+    }
+
+        .tc-table th {
+            background: #f6f8fc;
+            padding: 14px 16px;
+            color: #8094ae;
+            font-size: 10px;
+            font-weight: 800;
+            text-align: left;
+        }
+
+        .tc-table td {
+            padding: 16px;
+            border-top: 1px solid #edf1f6;
+            font-size: 12px;
+            color: #34516d;
+            vertical-align: middle;
+        }
+
+        .tc-table strong {
+            color: #163653;
+        }
+
+    .tc-status {
+        display: inline-block;
+        padding: 7px 11px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 800;
+    }
+
+        .tc-status.active {
+            color: #16764f;
+            background: #e7f7ed;
+        }
+
+        .tc-status.inactive {
+            color: #b45843;
+            background: #fff0eb;
+        }
+
+    .tc-actions {
+        display: flex;
+        gap: 7px;
+        align-items: center;
+    }
+
+        .tc-actions form {
+            margin: 0;
+        }
+
+    .tc-action {
+        display: inline-block;
+        border: 1px solid #dce6f1;
+        border-radius: 8px;
+        padding: 8px 11px;
+        background: #fff;
+        color: #315779;
+        font-size: 11px;
+        font-weight: 800;
+        text-decoration: none;
+        cursor: pointer;
+    }
+
+        .tc-action.delete {
+            color: #b84f4f;
+            border-color: #f2d8d8;
+        }
+
+    .tc-alert {
+        padding: 13px 16px;
+        border-radius: 10px;
+        margin-bottom: 18px;
+        font-size: 12px;
+    }
+
+        .tc-alert.success {
+            background: #e7f8ee;
+            color: #17764e;
+        }
+
+        .tc-alert.error {
+            background: #fff0ec;
+            color: #bc5144;
+        }
+
+    .tc-empty {
+        padding: 30px;
+        text-align: center;
+        color: #8294ab;
+        font-size: 13px;
+    }
+
+    @@media (max-width:1100px) {
+        .tc-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .tc-stats {
+            grid-template-columns: repeat(2,1fr);
+        }
+    }
+
+    @@media (max-width:550px) {
+        .tc-stats {
+            gap: 10px;
+        }
+
+        .tc-stat {
+            padding: 15px;
+        }
+
+            .tc-stat strong {
+                font-size: 24px;
+            }
+    }
+</style>
+
+<div class="tc-page">
+
+    <div class="tc-header">
+        <div class="tc-eyebrow">CARGOTRACK / OPERASYON AĞI</div>
+        <h1 class="tc-title">Transfer Merkezi Yönetimi</h1>
+        <p class="tc-subtitle">
+            Transfer merkezlerini görüntüleyin, oluşturun ve yönetin.
+        </p>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="tc-alert success">@TempData["Success"]</div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="tc-alert error">@TempData["Error"]</div>
+    }
+
+    <div class="tc-stats">
+        <div class="tc-stat">
+            <small>Toplam Merkez</small>
+            <strong>@centers.Count</strong>
+        </div>
+
+        <div class="tc-stat">
+            <small>Aktif Merkez</small>
+            <strong>@activeCount</strong>
+        </div>
+
+        <div class="tc-stat">
+            <small>Pasif Merkez</small>
+            <strong>@(centers.Count - activeCount)</strong>
+        </div>
+
+        <div class="tc-stat">
+            <small>Hizmet Verilen Şehir</small>
+            <strong>@cityCount</strong>
+        </div>
+    </div>
+
+    <div class="tc-grid">
+
+        <section class="tc-card">
+            <div class="tc-card-head">
+                <h2>Kayıtlı Transfer Merkezleri</h2>
+                <p>Sistemdeki merkezler ve güncel durumları</p>
+            </div>
+
+            @if (!centers.Any())
+            {
+                <div class="tc-empty">
+                    Henüz transfer merkezi bulunmuyor.
+                </div>
+            }
+            else
+            {
+                <div class="tc-table-wrap">
+                    <table class="tc-table">
+                        <thead>
+                            <tr>
+                                <th>Merkez</th>
+                                <th>Kod</th>
+                                <th>Şehir</th>
+                                <th>Durum</th>
+                                <th>İşlemler</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach (var center in centers.OrderBy(x => x.CenterName))
+                            {
+                                <tr>
+                                    <td><strong>@center.CenterName</strong></td>
+                                    <td>@center.CenterCode</td>
+                                    <td>@center.CenterCity</td>
+
+                                    <td>
+                                        <span class="tc-status @(center.IsActive ? "active" : "inactive")">
+                                            @(center.IsActive ? "Aktif" : "Pasif")
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <div class="tc-actions">
+                                            <a asp-controller="AdminTransferCenters"
+                                               asp-action="Edit"
+                                               asp-route-id="@center.Id"
+                                               class="tc-action">
+                                                Düzenle
+                                            </a>
+
+                                            <form asp-controller="AdminTransferCenters"
+                                                  asp-action="Delete"
+                                                  method="post"
+                                                  onsubmit="return confirm('Bu transfer merkezi silinsin mi?');">
+
+                                                @Html.AntiForgeryToken()
+
+                                                <input type="hidden"
+                                                       name="id"
+                                                       value="@center.Id" />
+
+                                                <button type="submit"
+                                                        class="tc-action delete">
+                                                    Sil
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
+
+        <section class="tc-card">
+
+            <div class="tc-card-head">
+                <h2>Yeni Transfer Merkezi Oluştur</h2>
+                <p>Yeni bir lojistik transfer noktası ekleyin.</p>
+            </div>
+
+            <form asp-controller="AdminTransferCenters"
+                  asp-action="Create"
+                  method="post"
+                  class="tc-form">
+
+                @Html.AntiForgeryToken()
+
+                <div class="tc-field">
+                    <label for="CenterCode">Merkez Kodu</label>
+                    <input id="CenterCode"
+                           name="CenterCode"
+                           class="tc-input"
+                           placeholder="Örn: TRF-IST-01"
+                           required />
+                </div>
+
+                <div class="tc-field">
+                    <label for="CenterName">Merkez Adı</label>
+                    <input id="CenterName"
+                           name="CenterName"
+                           class="tc-input"
+                           placeholder="Örn: İstanbul Transfer Merkezi"
+                           required />
+                </div>
+
+                <div class="tc-field">
+                    <label for="CenterCity">Şehir</label>
+                    <input id="CenterCity"
+                           name="CenterCity"
+                           class="tc-input"
+                           placeholder="Örn: İstanbul"
+                           required />
+                </div>
+
+                <div class="tc-field">
+                    <label for="PhoneNumber">Telefon</label>
+                    <input id="PhoneNumber"
+                           name="PhoneNumber"
+                           type="tel"
+                           class="tc-input"
+                           placeholder="Örn: 0212 000 00 00"
+                           required />
+                </div>
+
+                <button type="submit" class="tc-btn">
+                    Transfer Merkezi Oluştur
+                </button>
+
+            </form>
+        </section>
+
+    </div>
+</div>

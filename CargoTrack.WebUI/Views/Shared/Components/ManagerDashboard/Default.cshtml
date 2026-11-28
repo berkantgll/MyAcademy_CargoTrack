@@ -1,169 +1,809 @@
 ﻿@model CargoTrack.DTO.DashboardDtos.ManagerDashboardDto
+@using CargoTrack.Entity.Enums
+
+@{
+    var movements = Model.RecentMovements ?? new();
+
+    var statusLabels = new Dictionary<CargoStatus, string>
+    {
+        [CargoStatus.Created] = "Oluşturuldu",
+        [CargoStatus.AtOriginBranch] = "Çıkış Şubesinde",
+        [CargoStatus.AtTransferCenter] = "Transfer Merkezinde",
+        [CargoStatus.AtDestinationBranch] = "Varış Şubesinde",
+        [CargoStatus.OutForDelivery] = "Dağıtımda",
+        [CargoStatus.Delivered] = "Teslim Edildi",
+        [CargoStatus.DeliveryFailed] = "Teslim Edilemedi",
+        [CargoStatus.ReturnInProgress] = "İade Sürecinde",
+        [CargoStatus.ReturnedToSender] = "İade Edildi"
+    };
+}
 
 <style>
-    .manager-summary {
-        margin: 26px 0;
+    .mgr-page {
+        color: #10233b;
+        margin-bottom: 28px;
     }
 
-        .manager-summary h2 {
-            margin-bottom: 16px;
-        }
-
-    .manager-stat-grid {
-        display: grid;
-        grid-template-columns: repeat( auto-fit, minmax(170px, 1fr));
-        gap: 14px;
-        margin-bottom: 24px;
+    .mgr-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 18px;
+        margin: 22px 0 26px;
     }
 
-    .manager-stat-card {
-        padding: 19px;
-        background: #ffffff;
-        border: 1px solid #e2e8f0;
-        border-radius: 10px;
-    }
-
-    .manager-stat-label {
-        color: #64748b;
-        font-size: 13px;
+    .mgr-eyebrow {
+        font-size: 11px;
+        font-weight: 800;
+        color: #ed8500;
+        letter-spacing: 1.4px;
         margin-bottom: 9px;
     }
 
-    .manager-stat-value {
-        color: #1e293b;
-        font-size: 28px;
-        font-weight: 700;
+    .mgr-header h1 {
+        margin: 0 0 8px;
+        font-size: 29px;
+        font-weight: 800;
+        letter-spacing: -.8px;
+        color: #10233b;
     }
 
-    .manager-movements {
-        padding: 18px;
-        background: #ffffff;
-        border: 1px solid #e2e8f0;
+    .mgr-subtitle {
+        color: #8596aa;
+        font-size: 13px;
+        margin: 0;
+    }
+
+    .mgr-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        padding: 13px 19px;
         border-radius: 10px;
+        background: #fd8b00;
+        color: #10233b;
+        font-size: 12px;
+        font-weight: 800;
+        text-decoration: none;
+        transition: .2s;
+    }
+
+        .mgr-button:hover {
+            background: #ffae43;
+            color: #10233b;
+        }
+
+        .mgr-button .material-symbols-outlined {
+            font-size: 19px;
+        }
+
+    /* İSTATİSTİK KARTLARI */
+
+    .mgr-stats {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 16px;
+        margin-bottom: 17px;
+    }
+
+    .mgr-stats-secondary {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+        margin-bottom: 23px;
+    }
+
+    .mgr-stat {
+        background: #fff;
+        border: 1px solid #e2e9f2;
+        border-radius: 16px;
+        padding: 22px;
+        min-width: 0;
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 10px;
+    }
+
+        .mgr-stat.featured {
+            background: linear-gradient(135deg, #0b1c30, #1c3959);
+            color: #fff;
+            border-color: #0b1c30;
+        }
+
+    .mgr-stat-label {
+        color: #8193a9;
+        font-size: 12px;
+        font-weight: 700;
+        margin-bottom: 26px;
+    }
+
+    .mgr-stat.featured .mgr-stat-label {
+        color: #c0d2e8;
+    }
+
+    .mgr-stat-number {
+        font-size: 34px;
+        font-weight: 800;
+        letter-spacing: -1px;
+        line-height: 1;
+    }
+
+    .mgr-stat-desc {
+        font-size: 11px;
+        color: #90a1b5;
+        margin-top: 12px;
+        line-height: 1.5;
+    }
+
+    .mgr-stat.featured .mgr-stat-desc {
+        color: #b7cce3;
+    }
+
+    .mgr-stat-icon {
+        width: 43px;
+        height: 43px;
+        border-radius: 12px;
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+        background: #edf3fa;
+        color: #38638e;
+    }
+
+        .mgr-stat-icon.orange {
+            background: #fff1dd;
+            color: #f08b00;
+        }
+
+        .mgr-stat-icon.green {
+            background: #e5f8ee;
+            color: #18a16c;
+        }
+
+        .mgr-stat-icon.red {
+            background: #fff0f0;
+            color: #ed5757;
+        }
+
+    .mgr-stat.featured .mgr-stat-icon {
+        background: rgba(255,151,0,.16);
+        color: #ff9900;
+    }
+
+    .mgr-stat-icon .material-symbols-outlined {
+        font-size: 22px;
+    }
+
+    /* ALT İÇERİK */
+
+    .mgr-content {
+        display: grid;
+        grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr);
+        gap: 18px;
+    }
+
+    .mgr-card {
+        background: #fff;
+        border: 1px solid #e2e9f2;
+        border-radius: 17px;
+        overflow: hidden;
+        min-width: 0;
+    }
+
+    .mgr-card-head {
+        padding: 23px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+    }
+
+        .mgr-card-head h2 {
+            font-size: 17px;
+            font-weight: 800;
+            margin: 0 0 6px;
+            color: #10233b;
+        }
+
+        .mgr-card-head p {
+            font-size: 12px;
+            color: #899bb0;
+            margin: 0;
+        }
+
+    .mgr-small-badge {
+        background: #edf3fa;
+        color: #315782;
+        padding: 9px 12px;
+        border-radius: 9px;
+        font-size: 11px;
+        font-weight: 800;
+        white-space: nowrap;
+    }
+
+    .mgr-table-wrap {
         overflow-x: auto;
     }
 
-        .manager-movements table {
-            width: 100%;
-            border-collapse: collapse;
+    .mgr-table {
+        width: 100%;
+        min-width: 600px;
+        border-collapse: collapse;
+    }
+
+        .mgr-table th {
+            background: #f7f9fc;
+            color: #8194aa;
+            padding: 15px 18px;
+            text-align: left;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: .7px;
         }
 
-        .manager-movements th,
-        .manager-movements td {
-            padding: 11px;
-            border-bottom: 1px solid #e2e8f0;
-            text-align: left;
+        .mgr-table td {
+            border-top: 1px solid #edf1f6;
+            padding: 17px 18px;
+            font-size: 12px;
+            color: #425a74;
+            vertical-align: middle;
         }
+
+        .mgr-table tbody tr:hover {
+            background: #fafcff;
+        }
+
+    .mgr-tracking {
+        font-weight: 800;
+        color: #17436b;
+        white-space: nowrap;
+    }
+
+    .mgr-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 7px 10px;
+        border-radius: 30px;
+        font-size: 10px;
+        font-weight: 800;
+        white-space: nowrap;
+        background: #edf3fa;
+        color: #3e668b;
+    }
+
+        .mgr-status.done {
+            background: #e5f8ed;
+            color: #16885b;
+        }
+
+        .mgr-status.problem {
+            background: #fff0f0;
+            color: #d64c54;
+        }
+
+        .mgr-status.returned {
+            background: #fff1df;
+            color: #c57c0c;
+        }
+
+        .mgr-status::before {
+            content: "";
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+
+    .mgr-date {
+        white-space: nowrap;
+        color: #7186a0;
+    }
+
+    .mgr-empty {
+        padding: 45px 20px;
+        text-align: center;
+        color: #8a9bb0;
+        font-size: 13px;
+    }
+
+        .mgr-empty .material-symbols-outlined {
+            display: block;
+            font-size: 35px;
+            margin-bottom: 12px;
+        }
+
+    /* OPERASYON DURUMU */
+
+    .mgr-operations {
+        padding: 0 23px 24px;
+    }
+
+    .mgr-progress-item {
+        margin-bottom: 23px;
+    }
+
+    .mgr-progress-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 10px;
+    }
+
+    .mgr-progress-title {
+        font-size: 12px;
+        font-weight: 700;
+        color: #3e5874;
+    }
+
+    .mgr-progress-number {
+        font-size: 12px;
+        font-weight: 800;
+        color: #10233b;
+    }
+
+    .mgr-progress-track {
+        height: 8px;
+        border-radius: 30px;
+        background: #edf1f6;
+        overflow: hidden;
+    }
+
+    .mgr-progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #183e62, #ff9300);
+        border-radius: 30px;
+    }
+
+    .mgr-info {
+        background: #f2f6fc;
+        border-radius: 11px;
+        padding: 16px;
+        display: flex;
+        gap: 10px;
+        color: #637f9f;
+        font-size: 12px;
+        line-height: 1.6;
+    }
+
+        .mgr-info .material-symbols-outlined {
+            font-size: 19px;
+            flex-shrink: 0;
+            color: #4d83b7;
+        }
+
+    .mgr-card-footer {
+        border-top: 1px solid #e8edf4;
+        padding: 18px 23px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+    }
+
+        .mgr-card-footer span {
+            font-size: 11px;
+            color: #8b9eb4;
+        }
+
+    .mgr-card-link {
+        color: #ed8700;
+        font-size: 12px;
+        font-weight: 800;
+        text-decoration: none;
+    }
+
+        .mgr-card-link:hover {
+            text-decoration: underline;
+        }
+
+    @@media(max-width:1200px) {
+        .mgr-stats {
+            grid-template-columns: repeat(2, minmax(0,1fr));
+        }
+
+        .mgr-content {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @@media(max-width:700px) {
+        .mgr-stats,
+        .mgr-stats-secondary {
+            grid-template-columns: repeat(2, minmax(0,1fr));
+            gap: 10px;
+        }
+
+        .mgr-stat {
+            padding: 15px;
+        }
+
+        .mgr-stat-number {
+            font-size: 27px;
+        }
+
+        .mgr-stat-icon {
+            display: none;
+        }
+
+        .mgr-header h1 {
+            font-size: 25px;
+        }
+    }
+
+    @@media(max-width:420px) {
+        .mgr-stats-secondary {
+            grid-template-columns: 1fr;
+        }
+    }
 </style>
 
-<section class="manager-summary">
+<section class="mgr-page">
 
-    <h2>@Model.BranchName — Operasyon Özeti</h2>
-
-    <div class="manager-stat-grid">
-
-        <div class="manager-stat-card">
-            <div class="manager-stat-label">
-                Şubeyle İlişkili Kargolar
+    <!-- SAYFA BAŞLIĞI -->
+    <div class="mgr-header">
+        <div>
+            <div class="mgr-eyebrow">
+                CARGOTRACK / ŞUBE OPERASYONLARI
             </div>
-            <div class="manager-stat-value">
-                @Model.TotalCargos
+
+            <h1>@Model.BranchName — Operasyon Merkezi</h1>
+
+            <p class="mgr-subtitle">
+                Şubenizin kargo hareketlerini ve günlük operasyonlarını takip edin.
+            </p>
+        </div>
+
+        <a asp-controller="ManagerCargos"
+           asp-action="Index"
+           class="mgr-button">
+            <span class="material-symbols-outlined">
+                local_shipping
+            </span>
+            Şube Kargolarını Yönet
+        </a>
+    </div>
+
+    <!-- ANA İSTATİSTİKLER -->
+    <div class="mgr-stats">
+
+        <div class="mgr-stat featured">
+            <div>
+                <div class="mgr-stat-label">
+                    Şubeyle İlişkili Kargolar
+                </div>
+                <div class="mgr-stat-number">
+                    @Model.TotalCargos
+                </div>
+                <div class="mgr-stat-desc">
+                    Şubenizin operasyon kapsamındaki gönderiler
+                </div>
+            </div>
+
+            <div class="mgr-stat-icon">
+                <span class="material-symbols-outlined">
+                    inventory_2
+                </span>
             </div>
         </div>
 
-        <div class="manager-stat-card">
-            <div class="manager-stat-label">
-                Bugün Gelen
+        <div class="mgr-stat">
+            <div>
+                <div class="mgr-stat-label">Bugün Gelen</div>
+                <div class="mgr-stat-number">
+                    @Model.TodayIncoming
+                </div>
+                <div class="mgr-stat-desc">
+                    Bugün şubeye ulaşan gönderiler
+                </div>
             </div>
-            <div class="manager-stat-value">
-                @Model.TodayIncoming
+
+            <div class="mgr-stat-icon orange">
+                <span class="material-symbols-outlined">
+                    move_to_inbox
+                </span>
             </div>
         </div>
 
-        <div class="manager-stat-card">
-            <div class="manager-stat-label">
-                Bugün Çıkan
+        <div class="mgr-stat">
+            <div>
+                <div class="mgr-stat-label">Bugün Çıkan</div>
+                <div class="mgr-stat-number">
+                    @Model.TodayOutgoing
+                </div>
+                <div class="mgr-stat-desc">
+                    Şubeden ayrılan gönderiler
+                </div>
             </div>
-            <div class="manager-stat-value">
-                @Model.TodayOutgoing
+
+            <div class="mgr-stat-icon">
+                <span class="material-symbols-outlined">
+                    outbound
+                </span>
             </div>
         </div>
 
-        <div class="manager-stat-card">
-            <div class="manager-stat-label">
-                Dağıtımdaki Kargolar
+        <div class="mgr-stat">
+            <div>
+                <div class="mgr-stat-label">Dağıtımdaki Kargolar</div>
+                <div class="mgr-stat-number">
+                    @Model.OutForDelivery
+                </div>
+                <div class="mgr-stat-desc">
+                    Teslimat sürecindeki gönderiler
+                </div>
             </div>
-            <div class="manager-stat-value">
-                @Model.OutForDelivery
-            </div>
-        </div>
 
-        <div class="manager-stat-card">
-            <div class="manager-stat-label">
-                Bugün Teslim Edilen
-            </div>
-            <div class="manager-stat-value">
-                @Model.DeliveredToday
-            </div>
-        </div>
-
-        <div class="manager-stat-card">
-            <div class="manager-stat-label">
-                Geciken Kargolar
-            </div>
-            <div class="manager-stat-value">
-                @Model.DelayedCargos
-            </div>
-        </div>
-
-        <div class="manager-stat-card">
-            <div class="manager-stat-label">
-                Sorunlu Kargolar
-            </div>
-            <div class="manager-stat-value">
-                @Model.ProblematicCargos
+            <div class="mgr-stat-icon orange">
+                <span class="material-symbols-outlined">
+                    local_shipping
+                </span>
             </div>
         </div>
 
     </div>
 
-    <div class="manager-movements">
+    <!-- İKİNCİL İSTATİSTİKLER -->
+    <div class="mgr-stats-secondary">
 
-        <h3>Son Kargo Hareketleri</h3>
+        <div class="mgr-stat">
+            <div>
+                <div class="mgr-stat-label">Bugün Teslim Edilen</div>
+                <div class="mgr-stat-number">
+                    @Model.DeliveredToday
+                </div>
+                <div class="mgr-stat-desc">
+                    Tamamlanan teslimatlar
+                </div>
+            </div>
 
-        @if (!Model.RecentMovements.Any())
-        {
-            <p>Henüz hareket kaydı bulunmuyor.</p>
-        }
-        else
-        {
-            <table>
-                <thead>
-                    <tr>
-                        <th>Takip Numarası</th>
-                        <th>Yeni Durum</th>
-                        <th>Tarih</th>
-                        <th>Açıklama</th>
-                    </tr>
-                </thead>
+            <div class="mgr-stat-icon green">
+                <span class="material-symbols-outlined">
+                    task_alt
+                </span>
+            </div>
+        </div>
 
-                <tbody>
-                    @foreach (var movement in Model.RecentMovements)
-                    {
+        <div class="mgr-stat">
+            <div>
+                <div class="mgr-stat-label">Geciken Kargolar</div>
+                <div class="mgr-stat-number">
+                    @Model.DelayedCargos
+                </div>
+                <div class="mgr-stat-desc">
+                    Tahmini teslimat süresi aşılmış
+                </div>
+            </div>
+
+            <div class="mgr-stat-icon red">
+                <span class="material-symbols-outlined">
+                    schedule
+                </span>
+            </div>
+        </div>
+
+        <div class="mgr-stat">
+            <div>
+                <div class="mgr-stat-label">Sorunlu Kargolar</div>
+                <div class="mgr-stat-number">
+                    @Model.ProblematicCargos
+                </div>
+                <div class="mgr-stat-desc">
+                    Operasyonel takip gerektirenler
+                </div>
+            </div>
+
+            <div class="mgr-stat-icon red">
+                <span class="material-symbols-outlined">
+                    report_problem
+                </span>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- HAREKETLER VE OPERASYON ÖZETİ -->
+    <div class="mgr-content">
+
+        <!-- SON HAREKETLER -->
+        <div class="mgr-card">
+
+            <div class="mgr-card-head">
+                <div>
+                    <h2>Son Kargo Hareketleri</h2>
+                    <p>Şubenizde gerçekleşen son operasyonlar</p>
+                </div>
+
+                <span class="mgr-small-badge">
+                    @movements.Count Hareket
+                </span>
+            </div>
+
+            <div class="mgr-table-wrap">
+                <table class="mgr-table">
+                    <thead>
                         <tr>
-                            <td>@movement.TrackingNumber</td>
-                            <td>@movement.Status</td>
-                            <td>
-                                @(movement.MovementDate
-                                    .AddHours(3)
-                                    .ToString("dd.MM.yyyy HH:mm"))
-                            </td>
-                            <td>@movement.Description</td>
+                            <th>TAKİP NUMARASI</th>
+                            <th>YENİ DURUM</th>
+                            <th>TARİH</th>
+                            <th>AÇIKLAMA</th>
                         </tr>
-                    }
-                </tbody>
-            </table>
-        }
+                    </thead>
+
+                    <tbody>
+                        @foreach (var movement in movements)
+                        {
+                            var label = statusLabels.TryGetValue(
+                                movement.Status, out var translated)
+                                    ? translated
+                                    : movement.Status.ToString();
+
+                            var statusClass = movement.Status switch
+                            {
+                                CargoStatus.Delivered => "done",
+                                CargoStatus.DeliveryFailed => "problem",
+                                CargoStatus.ReturnInProgress => "returned",
+                                CargoStatus.ReturnedToSender => "returned",
+                                _ => ""
+                            };
+
+                            <tr>
+                                <td>
+                                    <span class="mgr-tracking">
+                                        @movement.TrackingNumber
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <span class="mgr-status @statusClass">
+                                        @label
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <span class="mgr-date">
+                                        @(movement.MovementDate.AddHours(3).ToString("dd.MM.yyyy HH:mm"))
+                                    </span>
+                                </td>
+
+
+                                <td>@movement.Description</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            @if (!movements.Any())
+            {
+                <div class="mgr-empty">
+                    <span class="material-symbols-outlined">
+                        history
+                    </span>
+                    Henüz kayıtlı kargo hareketi bulunmuyor.
+                </div>
+            }
+
+            <div class="mgr-card-footer">
+                <span>Güncel şube hareketleri</span>
+
+                <a asp-controller="ManagerCargos"
+                   asp-action="Index"
+                   class="mgr-card-link">
+                    Tüm Kargoları Gör
+                </a>
+            </div>
+        </div>
+
+        <!-- OPERASYON ÖZETİ -->
+        <div class="mgr-card">
+
+            <div class="mgr-card-head">
+                <div>
+                    <h2>Operasyon Durumu</h2>
+                    <p>Şubenizin mevcut iş yükü</p>
+                </div>
+            </div>
+
+            <div class="mgr-operations">
+
+                @{
+                    var totalCargos = Math.Max(Model.TotalCargos, 1);
+
+                    var deliveryPercent = Math.Clamp(
+                        Model.OutForDelivery * 100.0 / totalCargos,
+                        0, 100);
+
+                    var delayedPercent = Math.Clamp(
+                        Model.DelayedCargos * 100.0 / totalCargos,
+                        0, 100);
+
+                    var problemPercent = Math.Clamp(
+                        Model.ProblematicCargos * 100.0 / totalCargos,
+                        0, 100);
+                }
+
+                <div class="mgr-progress-item">
+                    <div class="mgr-progress-top">
+                        <span class="mgr-progress-title">
+                            Dağıtımdaki Kargolar
+                        </span>
+                        <span class="mgr-progress-number">
+                            @Model.OutForDelivery
+                        </span>
+                    </div>
+
+                    <div class="mgr-progress-track">
+                        <div class="mgr-progress-fill"
+                             style="width:@(deliveryPercent.ToString(System.Globalization.CultureInfo.InvariantCulture))%">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mgr-progress-item">
+                    <div class="mgr-progress-top">
+                        <span class="mgr-progress-title">
+                            Geciken Kargolar
+                        </span>
+                        <span class="mgr-progress-number">
+                            @Model.DelayedCargos
+                        </span>
+                    </div>
+
+                    <div class="mgr-progress-track">
+                        <div class="mgr-progress-fill"
+                             style="width:@(delayedPercent.ToString(System.Globalization.CultureInfo.InvariantCulture))%">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mgr-progress-item">
+                    <div class="mgr-progress-top">
+                        <span class="mgr-progress-title">
+                            Sorunlu Kargolar
+                        </span>
+                        <span class="mgr-progress-number">
+                            @Model.ProblematicCargos
+                        </span>
+                    </div>
+
+                    <div class="mgr-progress-track">
+                        <div class="mgr-progress-fill"
+                             style="width:@(problemPercent.ToString(System.Globalization.CultureInfo.InvariantCulture))%">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mgr-info">
+                    <span class="material-symbols-outlined">
+                        info
+                    </span>
+
+                    <span>
+                        Bu istatistikler yalnızca bağlı olduğunuz
+                        şubenin operasyon verilerinden hesaplanır.
+                        Durum değişiklikleri için Şube Kargoları
+                        ekranını kullanabilirsiniz.
+                    </span>
+                </div>
+
+            </div>
+
+            <div class="mgr-card-footer">
+                <span>Şube operasyon yönetimi</span>
+
+                <a asp-controller="ManagerCargos"
+                   asp-action="Index"
+                   class="mgr-card-link">
+                    Operasyonlara Git
+                </a>
+            </div>
+
+        </div>
 
     </div>
 

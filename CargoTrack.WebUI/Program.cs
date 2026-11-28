@@ -34,6 +34,13 @@ builder.Services.AddScoped<ICargoRepository, CargoRepository>();
 builder.Services.AddScoped<ICargoPricingService, CargoPricingService>();
 builder.Services.AddScoped<ICargoPriceService, CargoPriceService>();
 builder.Services.AddScoped<IBranchUsageRepository, BranchUsageRepository>();
+builder.Services.AddScoped<IManagerWorkspaceService,ManagerWorkspaceService>();
+
+builder.Services.AddScoped<
+    ITransferCenterUsageRepository,
+    TransferCenterUsageRepository>();
+
+
 
 // Validation
 builder.Services.AddScoped<

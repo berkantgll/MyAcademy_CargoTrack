@@ -27,7 +27,23 @@ public class AdminEmployeesController : Controller
             .Where(x => x.IsActive)
             .ToList();
 
-        return View(await _employeeService.GetAllAsync());
+        var employees = await _employeeService.GetAllAsync();
+
+        return View(employees);
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Details(Guid id)
+    {
+        if (id == Guid.Empty)
+            return BadRequest();
+
+        var employee = await _employeeService.GetByIdAsync(id);
+
+        if (employee == null)
+            return NotFound();
+
+        return Json(employee);
     }
 
     [HttpPost]
@@ -41,11 +57,73 @@ public class AdminEmployeesController : Controller
 
             await _employeeService.SaveAsync(dto);
 
-            TempData["Success"] = "Çalışan oluşturuldu.";
+            TempData["Success"] = "Personel başarıyla oluşturuldu.";
         }
         catch (ArgumentException ex)
         {
             TempData["Error"] = ex.Message;
+        }
+        catch (InvalidOperationException ex)
+        {
+            TempData["Error"] = ex.Message;
+        }
+
+        return RedirectToAction(nameof(Index));
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Edit(EmployeeDto dto)
+    {
+        try
+        {
+            if (dto.Id == Guid.Empty)
+            {
+                TempData["Error"] = "Geçersiz personel kaydı.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            var existing = await _employeeService.GetByIdAsync(dto.Id);
+
+            if (existing == null)
+            {
+                TempData["Error"] = "Personel bulunamadı.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            await _employeeService.SaveAsync(dto);
+
+            TempData["Success"] = "Personel bilgileri güncellendi.";
+        }
+        catch (ArgumentException ex)
+        {
+            TempData["Error"] = ex.Message;
+        }
+        catch (InvalidOperationException ex)
+        {
+            TempData["Error"] = ex.Message;
+        }
+
+        return RedirectToAction(nameof(Index));
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Delete(Guid id)
+    {
+        try
+        {
+            if (id == Guid.Empty)
+            {
+                TempData["Error"] = "Geçersiz personel kaydı.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            var result = await _employeeService.DeleteAsync(id);
+
+            TempData[result ? "Success" : "Error"] = result
+                ? "Personel kaydı silindi."
+                : "Personel bulunamadı.";
         }
         catch (InvalidOperationException ex)
         {

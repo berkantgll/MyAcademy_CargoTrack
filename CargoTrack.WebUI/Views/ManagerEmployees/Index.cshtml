@@ -1,0 +1,918 @@
+﻿@model List<CargoTrack.DTO.EmployeeDtos.EmployeeDto>
+
+@{
+    Layout = "~/Views/Shared/_PanelLayout.cshtml";
+    ViewData["Title"] = "Şube Personelleri";
+
+    var employees = Model ?? new List<CargoTrack.DTO.EmployeeDtos.EmployeeDto>();
+
+    var branchName = ViewBag.BranchName?.ToString()
+        ?? "Bağlı Şube";
+
+    var total = employees.Count;
+    var active = employees.Count(x => x.IsActive);
+    var passive = total - active;
+    var withPhone = employees.Count(x =>
+        !string.IsNullOrWhiteSpace(x.PhoneNumber));
+}
+
+<style>
+    .me-page {
+        color: #10233b;
+        padding-bottom: 32px;
+    }
+
+    .me-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 18px;
+        margin: 18px 0 27px;
+    }
+
+    .me-eyebrow {
+        color: #ed8500;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 1.4px;
+        margin-bottom: 9px;
+    }
+
+    .me-header h1 {
+        font-size: 29px;
+        font-weight: 800;
+        letter-spacing: -.8px;
+        margin: 0 0 7px;
+    }
+
+    .me-subtitle {
+        color: #8596aa;
+        font-size: 13px;
+        margin: 0;
+    }
+
+    .me-branch-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        padding: 12px 16px;
+        border: 1px solid #e2e9f2;
+        border-radius: 11px;
+        background: #fff;
+        color: #254b70;
+        font-size: 12px;
+        font-weight: 800;
+    }
+
+        .me-branch-pill .material-symbols-outlined {
+            font-size: 19px;
+            color: #ef8b00;
+        }
+
+    .me-stats {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0,1fr));
+        gap: 16px;
+        margin-bottom: 23px;
+    }
+
+    .me-stat {
+        background: white;
+        border: 1px solid #e2e9f2;
+        border-radius: 16px;
+        padding: 22px;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+        .me-stat.featured {
+            background: linear-gradient(135deg,#0b1c30,#1c3959);
+            color: white;
+            border-color: #0b1c30;
+        }
+
+    .me-stat-label {
+        color: #8294a9;
+        font-size: 12px;
+        font-weight: 700;
+        margin-bottom: 17px;
+    }
+
+    .me-stat.featured .me-stat-label {
+        color: #c2d4e8;
+    }
+
+    .me-stat-number {
+        font-size: 34px;
+        font-weight: 800;
+        letter-spacing: -1px;
+        line-height: 1;
+    }
+
+    .me-stat-note {
+        color: #91a1b4;
+        font-size: 11px;
+        margin-top: 12px;
+    }
+
+    .me-stat.featured .me-stat-note {
+        color: #b9cce1;
+    }
+
+    .me-stat-icon {
+        width: 43px;
+        height: 43px;
+        flex-shrink: 0;
+        display: grid;
+        place-items: center;
+        background: #edf3fa;
+        color: #38648e;
+        border-radius: 12px;
+    }
+
+        .me-stat-icon.green {
+            background: #e5f8ee;
+            color: #159d67;
+        }
+
+        .me-stat-icon.orange {
+            background: #fff2df;
+            color: #eb8b00;
+        }
+
+        .me-stat-icon.red {
+            background: #fff0f2;
+            color: #da4e5b;
+        }
+
+    .me-stat.featured .me-stat-icon {
+        background: rgba(255,150,0,.16);
+        color: #ffa327;
+    }
+
+    .me-card {
+        background: #fff;
+        border: 1px solid #e2e9f2;
+        border-radius: 17px;
+        overflow: hidden;
+    }
+
+    .me-card-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 16px;
+        padding: 23px;
+    }
+
+        .me-card-header h2 {
+            font-size: 17px;
+            font-weight: 800;
+            margin: 0 0 6px;
+        }
+
+        .me-card-header p {
+            font-size: 12px;
+            color: #899bb0;
+            margin: 0;
+        }
+
+    .me-filters {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 9px;
+    }
+
+    .me-control {
+        min-height: 42px;
+        border: 1px solid #e0e7f0;
+        background: white;
+        border-radius: 9px;
+        color: #344e69;
+        padding: 11px 13px;
+        outline: none;
+        font-size: 12px;
+    }
+
+        .me-control:focus {
+            border-color: #fd8b00;
+            box-shadow: 0 0 0 3px rgba(253,139,0,.08);
+        }
+
+    .me-search {
+        min-width: 265px;
+    }
+
+    .me-table-wrap {
+        overflow-x: auto;
+    }
+
+    .me-table {
+        width: 100%;
+        min-width: 750px;
+        border-collapse: collapse;
+    }
+
+        .me-table thead {
+            background: #f7f9fc;
+        }
+
+        .me-table th {
+            text-align: left;
+            padding: 16px 20px;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: .8px;
+            color: #8495aa;
+            white-space: nowrap;
+        }
+
+        .me-table td {
+            padding: 18px 20px;
+            border-top: 1px solid #edf1f6;
+            font-size: 12px;
+            color: #415a73;
+            vertical-align: middle;
+        }
+
+        .me-table tbody tr:hover {
+            background: #fafcff;
+        }
+
+    .me-person {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .me-avatar {
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+        width: 40px;
+        height: 40px;
+        border-radius: 11px;
+        background: #edf3fa;
+        color: #2d5881;
+        font-size: 15px;
+        font-weight: 800;
+    }
+
+    .me-name {
+        color: #10233b;
+        font-size: 13px;
+        font-weight: 800;
+    }
+
+    .me-code {
+        color: #46678a;
+        font-size: 12px;
+        font-weight: 800;
+    }
+
+    .me-phone {
+        color: #435f7c;
+        font-weight: 600;
+    }
+
+    .me-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 8px 12px;
+        border-radius: 30px;
+        font-size: 11px;
+        font-weight: 800;
+    }
+
+        .me-status.active {
+            background: #e7f8ef;
+            color: #16895c;
+        }
+
+        .me-status.passive {
+            background: #eef1f5;
+            color: #7f8c9d;
+        }
+
+        .me-status::before {
+            content: "";
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+
+    .me-action {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 10px 13px;
+        border: 1px solid #e2e9f2;
+        border-radius: 9px;
+        color: #315d85;
+        background: #f2f6fa;
+        font-size: 11px;
+        font-weight: 800;
+        cursor: pointer;
+        transition: .2s;
+    }
+
+        .me-action:hover {
+            background: #fff3df;
+            color: #d88400;
+            border-color: #ffdfb0;
+        }
+
+        .me-action .material-symbols-outlined {
+            font-size: 17px;
+        }
+
+    .me-footer {
+        padding: 18px 23px;
+        border-top: 1px solid #e8edf4;
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        color: #8b9cb0;
+        font-size: 11px;
+    }
+
+    .me-empty {
+        text-align: center;
+        padding: 48px 20px !important;
+        color: #8698ad !important;
+    }
+
+        .me-empty .material-symbols-outlined {
+            font-size: 38px;
+            display: block;
+            margin-bottom: 12px;
+        }
+
+    .me-notice {
+        display: flex;
+        align-items: flex-start;
+        gap: 11px;
+        margin-top: 20px;
+        padding: 16px;
+        border: 1px solid #e0e8f2;
+        border-radius: 12px;
+        background: #edf3fa;
+        color: #5b7895;
+        font-size: 12px;
+        line-height: 1.7;
+    }
+
+        .me-notice .material-symbols-outlined {
+            color: #3e78ad;
+            flex-shrink: 0;
+            font-size: 20px;
+        }
+
+    /* DETAY PENCERESİ */
+
+    .me-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 2000;
+        background: rgba(9,24,43,.65);
+        align-items: center;
+        justify-content: center;
+        padding: 18px;
+    }
+
+        .me-overlay.show {
+            display: flex;
+        }
+
+    .me-modal {
+        width: 100%;
+        max-width: 520px;
+        max-height: 90vh;
+        overflow-y: auto;
+        background: white;
+        color: #10233b;
+        border-radius: 17px;
+        box-shadow: 0 25px 75px rgba(0,0,0,.2);
+    }
+
+    .me-modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        padding: 24px;
+        border-bottom: 1px solid #edf1f6;
+    }
+
+        .me-modal-header h2 {
+            font-size: 19px;
+            font-weight: 800;
+            margin: 0 0 6px;
+        }
+
+        .me-modal-header p {
+            color: #8a9bb0;
+            margin: 0;
+            font-size: 12px;
+        }
+
+    .me-close {
+        display: grid;
+        place-items: center;
+        width: 35px;
+        height: 35px;
+        border: none;
+        border-radius: 9px;
+        background: #f1f5f9;
+        color: #526982;
+        cursor: pointer;
+    }
+
+    .me-modal-body {
+        padding: 24px;
+    }
+
+    .me-detail-field {
+        margin-bottom: 18px;
+    }
+
+        .me-detail-field label {
+            display: block;
+            font-size: 12px;
+            color: #536b85;
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+
+    .me-detail-value {
+        background: #f6f9fc;
+        border: 1px solid #e7edf4;
+        border-radius: 9px;
+        padding: 13px;
+        color: #213e5b;
+        font-size: 13px;
+        overflow-wrap: anywhere;
+    }
+
+    .me-modal-actions {
+        display: flex;
+        justify-content: flex-end;
+        margin-top: 12px;
+    }
+
+    .me-modal-button {
+        padding: 12px 17px;
+        border: 1px solid #e1e8f1;
+        border-radius: 9px;
+        background: #f4f7fa;
+        font-size: 12px;
+        font-weight: 800;
+        color: #435e7b;
+        cursor: pointer;
+    }
+
+    @@media(max-width:1150px) {
+        .me-stats {
+            grid-template-columns: repeat(2,minmax(0,1fr));
+        }
+    }
+
+    @@media(max-width:650px) {
+        .me-stats {
+            gap: 10px;
+        }
+
+        .me-stat {
+            padding: 15px;
+        }
+
+        .me-stat-number {
+            font-size: 27px;
+        }
+
+        .me-stat-icon {
+            display: none;
+        }
+
+        .me-header h1 {
+            font-size: 25px;
+        }
+
+        .me-filters,
+        .me-search,
+        .me-filters select {
+            width: 100%;
+        }
+
+        .me-footer {
+            flex-direction: column;
+        }
+
+        .me-modal-header,
+        .me-modal-body {
+            padding: 18px;
+        }
+    }
+</style>
+
+<div class="me-page">
+
+    <!-- SAYFA BAŞLIĞI -->
+    <div class="me-header">
+        <div>
+            <div class="me-eyebrow">
+                CARGOTRACK / ŞUBE OPERASYONLARI
+            </div>
+
+            <h1>Şube Personelleri</h1>
+
+            <p class="me-subtitle">
+                Bağlı olduğunuz şubenin çalışanlarını ve
+                iletişim bilgilerini görüntüleyin.
+            </p>
+        </div>
+
+        <div class="me-branch-pill">
+            <span class="material-symbols-outlined">
+                storefront
+            </span>
+            @branchName
+        </div>
+    </div>
+
+    <!-- İSTATİSTİK KARTLARI -->
+    <div class="me-stats">
+        <div class="me-stat featured">
+            <div>
+                <div class="me-stat-label">Toplam Personel</div>
+                <div class="me-stat-number">@total</div>
+                <div class="me-stat-note">Şubeye kayıtlı çalışanlar</div>
+            </div>
+            <div class="me-stat-icon">
+                <span class="material-symbols-outlined">groups</span>
+            </div>
+        </div>
+
+        <div class="me-stat">
+            <div>
+                <div class="me-stat-label">Aktif Personel</div>
+                <div class="me-stat-number">@active</div>
+                <div class="me-stat-note">Operasyonlara katılabilir</div>
+            </div>
+            <div class="me-stat-icon green">
+                <span class="material-symbols-outlined">verified_user</span>
+            </div>
+        </div>
+
+        <div class="me-stat">
+            <div>
+                <div class="me-stat-label">Pasif Personel</div>
+                <div class="me-stat-number">@passive</div>
+                <div class="me-stat-note">Aktif olmayan çalışanlar</div>
+            </div>
+            <div class="me-stat-icon red">
+                <span class="material-symbols-outlined">person_off</span>
+            </div>
+        </div>
+
+        <div class="me-stat">
+            <div>
+                <div class="me-stat-label">Telefon Bilgisi</div>
+                <div class="me-stat-number">@withPhone</div>
+                <div class="me-stat-note">İletişim bilgisi kayıtlı</div>
+            </div>
+            <div class="me-stat-icon orange">
+                <span class="material-symbols-outlined">call</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- PERSONEL TABLOSU -->
+    <div class="me-card">
+        <div class="me-card-header">
+            <div>
+                <h2>Şube Personel Listesi</h2>
+                <p>Şubenizdeki çalışanların güncel bilgileri.</p>
+            </div>
+
+            <div class="me-filters">
+                <input type="search"
+                       id="meSearch"
+                       class="me-control me-search"
+                       placeholder="Ad, personel kodu veya telefon ara..."
+                       aria-label="Personel ara" />
+
+                <select id="meStatusFilter"
+                        class="me-control"
+                        aria-label="Durum filtresi">
+                    <option value="">Tüm Durumlar</option>
+                    <option value="active">Aktif</option>
+                    <option value="passive">Pasif</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="me-table-wrap">
+            <table class="me-table">
+                <thead>
+                    <tr>
+                        <th>PERSONEL</th>
+                        <th>PERSONEL KODU</th>
+                        <th>TELEFON</th>
+                        <th>BAĞLI ŞUBE</th>
+                        <th>DURUM</th>
+                        <th>İŞLEMLER</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (var employee in employees)
+                    {
+                        var initial =
+                            string.IsNullOrWhiteSpace(employee.FullName)
+                                ? "?"
+                                : employee.FullName.Substring(0, 1)
+                                    .ToUpperInvariant();
+
+                        <tr class="me-row"
+                            data-status="@(employee.IsActive ? "active" : "passive")">
+
+                            <td>
+                                <div class="me-person">
+                                    <div class="me-avatar">@initial</div>
+                                    <span class="me-name">
+                                        @employee.FullName
+                                    </span>
+                                </div>
+                            </td>
+
+                            <td>
+                                <span class="me-code">
+                                    @employee.EmployeeCode
+                                </span>
+                            </td>
+
+                            <td>
+                                <span class="me-phone">
+                                    @employee.PhoneNumber
+                                </span>
+                            </td>
+
+                            <td>@employee.BranchName</td>
+
+                            <td>
+                                <span class="me-status @(employee.IsActive ? "active" : "passive")">
+                                    @(employee.IsActive ? "Aktif" : "Pasif")
+                                </span>
+                            </td>
+
+                            <td>
+                                <button type="button"
+                                        class="me-action"
+                                        data-id="@employee.Id"
+                                        onclick="showManagerEmployee(this.dataset.id)">
+                                    <span class="material-symbols-outlined">
+                                        visibility
+                                    </span>
+                                    Detay
+                                </button>
+                            </td>
+                        </tr>
+                    }
+
+                    @if (total == 0)
+                    {
+                        <tr>
+                            <td colspan="6" class="me-empty">
+                                <span class="material-symbols-outlined">
+                                    group_off
+                                </span>
+                                Bu şubede kayıtlı personel bulunmuyor.
+                            </td>
+                        </tr>
+                    }
+
+                    <tr id="meNoResults" style="display:none">
+                        <td colspan="6" class="me-empty">
+                            <span class="material-symbols-outlined">
+                                search_off
+                            </span>
+                            Aramanızla eşleşen personel bulunamadı.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="me-footer">
+            <span id="meCount">
+                @total / @total personel gösteriliyor
+            </span>
+            <span>CargoTrack · Şube Personelleri</span>
+        </div>
+    </div>
+
+    <div class="me-notice">
+        <span class="material-symbols-outlined">
+            admin_panel_settings
+        </span>
+
+        <div>
+            Bu ekranda yalnızca bağlı olduğunuz şubenin
+            personellerini görüntüleyebilirsiniz.
+            Personel ekleme, silme, bilgilerini güncelleme
+            ve şube atama işlemleri sistem yöneticisi
+            tarafından gerçekleştirilir.
+        </div>
+    </div>
+</div>
+
+<!-- PERSONEL DETAY MODALI -->
+<div class="me-overlay"
+     id="meDetailModal"
+     role="dialog"
+     aria-modal="true"
+     aria-labelledby="meModalTitle"
+     aria-hidden="true">
+
+    <div class="me-modal">
+        <div class="me-modal-header">
+            <div>
+                <h2 id="meModalTitle">Personel Detayları</h2>
+                <p>Şubenizdeki personelin kayıtlı bilgileri</p>
+            </div>
+
+            <button type="button"
+                    class="me-close"
+                    id="meCloseModal"
+                    aria-label="Kapat">
+                <span class="material-symbols-outlined">close</span>
+            </button>
+        </div>
+
+        <div class="me-modal-body">
+            <div class="me-detail-field">
+                <label>Ad Soyad</label>
+                <div class="me-detail-value" id="meDetailName">-</div>
+            </div>
+
+            <div class="me-detail-field">
+                <label>Personel Kodu</label>
+                <div class="me-detail-value" id="meDetailCode">-</div>
+            </div>
+
+            <div class="me-detail-field">
+                <label>Telefon</label>
+                <div class="me-detail-value" id="meDetailPhone">-</div>
+            </div>
+
+            <div class="me-detail-field">
+                <label>Bağlı Şube</label>
+                <div class="me-detail-value" id="meDetailBranch">-</div>
+            </div>
+
+            <div class="me-detail-field">
+                <label>Personel Durumu</label>
+                <div class="me-detail-value" id="meDetailStatus">-</div>
+            </div>
+
+            <div class="me-modal-actions">
+                <button type="button"
+                        class="me-modal-button"
+                        id="meCancelModal">
+                    Kapat
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function() {
+        const search = document.getElementById("meSearch");
+        const statusFilter = document.getElementById("meStatusFilter");
+        const rows = Array.from(document.querySelectorAll(".me-row"));
+        const noResults = document.getElementById("meNoResults");
+        const count = document.getElementById("meCount");
+
+        const modal = document.getElementById("meDetailModal");
+        const closeButton = document.getElementById("meCloseModal");
+        const cancelButton = document.getElementById("meCancelModal");
+
+        const detailsUrl = '@Url.Action("Details", "ManagerEmployees")';
+
+        let previousFocus = null;
+
+        function openModal() {
+            previousFocus = document.activeElement;
+            modal.classList.add("show");
+            modal.setAttribute("aria-hidden", "false");
+            document.body.style.overflow = "hidden";
+            closeButton.focus();
+        }
+
+        function closeModal() {
+            modal.classList.remove("show");
+            modal.setAttribute("aria-hidden", "true");
+            document.body.style.overflow = "";
+            previousFocus?.focus();
+        }
+
+        closeButton.addEventListener("click", closeModal);
+        cancelButton.addEventListener("click", closeModal);
+
+        modal.addEventListener("click", function(event) {
+            if (event.target === modal) {
+                closeModal();
+            }
+        });
+
+        document.addEventListener("keydown", function(event) {
+            if (event.key === "Escape" && modal.classList.contains("show")) {
+                closeModal();
+            }
+        });
+
+        window.showManagerEmployee = async function(id) {
+            try {
+                const response = await fetch(
+                    detailsUrl + "?id=" + encodeURIComponent(id),
+                    {
+                        headers: {
+                            "Accept": "application/json"
+                        }
+                    }
+                );
+
+                if (!response.ok) {
+                    throw new Error("Personel bilgileri alınamadı.");
+                }
+
+                const employee = await response.json();
+
+                document.getElementById("meDetailName").textContent =
+                    employee.fullName || "-";
+
+                document.getElementById("meDetailCode").textContent =
+                    employee.employeeCode || "-";
+
+                document.getElementById("meDetailPhone").textContent =
+                    employee.phoneNumber || "-";
+
+                document.getElementById("meDetailBranch").textContent =
+                    employee.branchName || "-";
+
+                document.getElementById("meDetailStatus").textContent =
+                    employee.isActive ? "Aktif" : "Pasif";
+
+                openModal();
+            }
+            catch (error) {
+                alert(error.message);
+            }
+        };
+
+        function applyFilters() {
+            const query = search.value
+                .trim()
+                .toLocaleLowerCase("tr-TR");
+
+            const status = statusFilter.value;
+
+            let visible = 0;
+
+            rows.forEach(row => {
+                const text = row.textContent
+                    .toLocaleLowerCase("tr-TR");
+
+                const matchesSearch = text.includes(query);
+                const matchesStatus =
+                    !status || row.dataset.status === status;
+
+                const show = matchesSearch && matchesStatus;
+
+                row.style.display = show ? "" : "none";
+
+                if (show) visible++;
+            });
+
+            noResults.style.display =
+                rows.length > 0 && visible === 0 ? "" : "none";
+
+            count.textContent =
+                visible + " / " + rows.length +
+                " personel gösteriliyor";
+        }
+
+        search.addEventListener("input", applyFilters);
+        statusFilter.addEventListener("change", applyFilters);
+    })();
+</script>

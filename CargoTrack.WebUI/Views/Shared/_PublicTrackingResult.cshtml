@@ -1,0 +1,841 @@
+﻿@using CargoTrack.Entity.Enums
+@using System.Globalization
+@model CargoTrack.DTO.CargoDtos.CargoTrackingDto
+
+@{
+    Layout = null;
+
+    var culture = CultureInfo.GetCultureInfo("tr-TR");
+
+    var movements = Model.CargoMovements
+        .OrderByDescending(x => x.MovementDate)
+        .ToList();
+
+    var statusNames = new Dictionary<CargoStatus, string>
+    {
+        [CargoStatus.Created] = "Oluşturuldu",
+        [CargoStatus.AtOriginBranch] = "Çıkış Şubesinde",
+        [CargoStatus.AtTransferCenter] = "Transfer Merkezinde",
+        [CargoStatus.AtDestinationBranch] = "Varış Şubesinde",
+        [CargoStatus.OutForDelivery] = "Dağıtımda",
+        [CargoStatus.Delivered] = "Teslim Edildi",
+        [CargoStatus.DeliveryFailed] = "Teslim Edilemedi",
+        [CargoStatus.ReturnInProgress] = "İade Sürecinde",
+        [CargoStatus.ReturnedToSender] = "İade Edildi"
+    };
+
+    string StatusName(CargoStatus status) =>
+        statusNames.TryGetValue(status, out var name)
+            ? name
+            : status.ToString();
+
+    bool isDelivered = Model.Status == CargoStatus.Delivered;
+    bool isReturned = Model.Status == CargoStatus.ReturnedToSender;
+    bool isProblem =
+        Model.Status == CargoStatus.DeliveryFailed ||
+        Model.Status == CargoStatus.ReturnInProgress;
+
+    var statusClass = isDelivered ? "success" :
+        isReturned ? "neutral" :
+        isProblem ? "danger" : "progress";
+
+    var statusIcon = isDelivered ? "check_circle" :
+        isReturned ? "assignment_return" :
+        isProblem ? "warning" : "local_shipping";
+
+    int stepIndex = Model.Status switch
+    {
+        CargoStatus.Created => 0,
+        CargoStatus.AtOriginBranch => 1,
+        CargoStatus.AtTransferCenter => 2,
+        CargoStatus.AtDestinationBranch => 3,
+        CargoStatus.OutForDelivery => 4,
+        CargoStatus.DeliveryFailed => 4,
+        CargoStatus.ReturnInProgress => 4,
+        CargoStatus.Delivered => 5,
+        CargoStatus.ReturnedToSender => 4,
+        _ => 0
+    };
+}
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@Model.TrackingNumber | CargoTrack</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
+
+    <style>
+            * {
+                box-sizing: border-box;
+            }
+
+            body {
+                margin: 0;
+                font-family: 'Inter', sans-serif;
+                background: #f6f8fd;
+                color: #10233b;
+            }
+
+            a {
+                text-decoration: none;
+            }
+
+            .material-symbols-outlined {
+                vertical-align: middle;
+            }
+
+            .pr-nav {
+                background: white;
+                border-bottom: 1px solid #e2eaf4;
+                padding: 18px 5%;
+            }
+
+            .pr-nav-inner {
+                max-width: 1220px;
+                margin: auto;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 15px;
+            }
+
+            .pr-logo {
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                font-weight: 800;
+                font-size: 21px;
+                letter-spacing: -.5px;
+                color: #10233b;
+            }
+
+            .pr-logo-icon {
+                width: 42px;
+                height: 42px;
+                display: grid;
+                place-items: center;
+                color: #10233b;
+                background: #fd8b00;
+                border-radius: 11px;
+            }
+
+            .pr-top-link {
+                color: #315675;
+                font-size: 12px;
+                font-weight: 800;
+                display: flex;
+                align-items: center;
+                gap: 7px;
+            }
+
+            .pr-container {
+                max-width: 1220px;
+                padding: 43px 22px 65px;
+                margin: 0 auto;
+            }
+
+            .pr-heading {
+                display: flex;
+                align-items: flex-end;
+                justify-content: space-between;
+                gap: 15px;
+                flex-wrap: wrap;
+                margin-bottom: 28px;
+            }
+
+            .pr-eyebrow {
+                color: #ed8600;
+                font-weight: 800;
+                font-size: 11px;
+                letter-spacing: 1.3px;
+                margin-bottom: 10px;
+            }
+
+            .pr-heading h1 {
+                font-size: 30px;
+                letter-spacing: -.9px;
+                margin: 0 0 9px;
+            }
+
+            .pr-heading p {
+                margin: 0;
+                color: #8498ae;
+                font-size: 13px;
+                line-height: 1.7;
+            }
+
+            .pr-btn {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                gap: 8px;
+                border: 1px solid #dfe7f0;
+                color: #315575;
+                background: #fff;
+                font-size: 12px;
+                font-weight: 800;
+                border-radius: 10px;
+                padding: 12px 16px;
+                cursor: pointer;
+                font-family: inherit;
+            }
+
+                .pr-btn.primary {
+                    color: #10233b;
+                    background: #fd8b00;
+                    border-color: #fd8b00;
+                }
+
+            .pr-actions {
+                display: flex;
+                gap: 9px;
+                flex-wrap: wrap;
+            }
+
+            .pr-summary {
+                background: linear-gradient(120deg,#10233b,#1e405f);
+                color: white;
+                border-radius: 18px;
+                padding: 28px;
+                margin-bottom: 22px;
+                display: grid;
+                grid-template-columns: 1fr auto;
+                gap: 20px;
+                align-items: center;
+            }
+
+            .pr-summary-label {
+                color: #adc2d7;
+                font-size: 11px;
+                font-weight: 700;
+                margin-bottom: 10px;
+            }
+
+            .pr-tracking {
+                font-size: clamp(22px, 3vw, 32px);
+                font-weight: 800;
+                letter-spacing: -.7px;
+                overflow-wrap: anywhere;
+            }
+
+            .pr-status {
+                display: inline-flex;
+                align-items: center;
+                gap: 8px;
+                background: #ffffff1a;
+                border: 1px solid #ffffff28;
+                border-radius: 100px;
+                padding: 11px 15px;
+                font-size: 12px;
+                font-weight: 800;
+            }
+
+                .pr-status.success {
+                    color: #8ff0bd;
+                }
+
+                .pr-status.danger {
+                    color: #ffc483;
+                }
+
+                .pr-status.neutral {
+                    color: #d4e0ed;
+                }
+
+                .pr-status.progress {
+                    color: #ffc16f;
+                }
+
+            .pr-grid {
+                display: grid;
+                grid-template-columns: minmax(0,1.55fr) minmax(290px,1fr);
+                gap: 21px;
+                align-items: start;
+            }
+
+            .pr-card {
+                background: white;
+                border: 1px solid #e1e9f2;
+                border-radius: 16px;
+                overflow: hidden;
+                margin-bottom: 21px;
+            }
+
+            .pr-card-head {
+                padding: 21px 23px;
+                border-bottom: 1px solid #ecf1f6;
+            }
+
+                .pr-card-head h2 {
+                    font-size: 17px;
+                    font-weight: 800;
+                    margin: 0 0 6px;
+                }
+
+                .pr-card-head p {
+                    margin: 0;
+                    font-size: 12px;
+                    line-height: 1.6;
+                    color: #879aaf;
+                }
+
+            .pr-card-body {
+                padding: 23px;
+            }
+
+            .pr-info-grid {
+                display: grid;
+                grid-template-columns: repeat(2,minmax(0,1fr));
+                gap: 22px;
+            }
+
+            .pr-info-label {
+                font-size: 11px;
+                color: #8d9fb3;
+                font-weight: 700;
+                margin-bottom: 9px;
+            }
+
+            .pr-info-value {
+                font-size: 13px;
+                font-weight: 800;
+                color: #244560;
+                line-height: 1.6;
+            }
+
+            .pr-route {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 10px;
+                padding: 22px;
+                border: 1px solid #e5ebf3;
+                border-radius: 12px;
+                background: #f9fbfe;
+                margin-bottom: 23px;
+            }
+
+            .pr-route-point {
+                flex: 1;
+                min-width: 0;
+            }
+
+                .pr-route-point:last-child {
+                    text-align: right;
+                }
+
+                .pr-route-point small {
+                    display: block;
+                    font-size: 11px;
+                    color: #91a3b5;
+                    margin-bottom: 7px;
+                }
+
+                .pr-route-point strong {
+                    display: block;
+                    font-size: 17px;
+                    margin-bottom: 5px;
+                    color: #153b60;
+                    overflow-wrap: anywhere;
+                }
+
+                .pr-route-point span {
+                    color: #8398ae;
+                    font-size: 11px;
+                    overflow-wrap: anywhere;
+                }
+
+            .pr-route-arrow {
+                color: #ed8900;
+                font-size: 28px;
+                flex-shrink: 0;
+            }
+
+            .pr-progress {
+                padding: 5px 0 10px;
+            }
+
+            .pr-progress-bar {
+                height: 9px;
+                background: #edf2f7;
+                border-radius: 20px;
+                overflow: hidden;
+                margin: 16px 0 12px;
+            }
+
+            .pr-progress-fill {
+                height: 100%;
+                background: linear-gradient(90deg,#f18b00,#ffb44c);
+                border-radius: 20px;
+            }
+
+            .pr-progress-note {
+                color: #8196ab;
+                font-size: 11px;
+                line-height: 1.8;
+            }
+
+            .pr-timeline-item {
+                position: relative;
+                display: flex;
+                align-items: flex-start;
+                gap: 14px;
+                padding-bottom: 25px;
+            }
+
+                .pr-timeline-item:not(:last-child)::after {
+                    content: "";
+                    position: absolute;
+                    left: 19px;
+                    top: 40px;
+                    bottom: 0;
+                    width: 2px;
+                    background: #e5ebf3;
+                }
+
+            .pr-timeline-icon {
+                z-index: 1;
+                display: grid;
+                place-items: center;
+                flex-shrink: 0;
+                width: 40px;
+                height: 40px;
+                border-radius: 50%;
+                color: #eb8800;
+                background: #fff0de;
+            }
+
+                .pr-timeline-icon .material-symbols-outlined {
+                    font-size: 19px;
+                }
+
+            .pr-movement-title {
+                font-size: 13px;
+                font-weight: 800;
+                color: #193e61;
+                margin: 4px 0 8px;
+            }
+
+            .pr-movement-time {
+                color: #889caf;
+                font-size: 11px;
+            }
+
+            .pr-date-box {
+                background: #f6f9fc;
+                border: 1px solid #e5ecf3;
+                padding: 18px;
+                border-radius: 11px;
+                margin-bottom: 12px;
+            }
+
+                .pr-date-box span {
+                    display: block;
+                    color: #899db1;
+                    font-size: 11px;
+                    margin-bottom: 9px;
+                }
+
+                .pr-date-box strong {
+                    color: #1b4366;
+                    font-size: 15px;
+                }
+
+            .pr-info {
+                background: #eef5fb;
+                border: 1px solid #dfeaf4;
+                color: #567797;
+                border-radius: 11px;
+                padding: 15px;
+                font-size: 12px;
+                line-height: 1.8;
+            }
+
+            .pr-footer {
+                background: #10233b;
+                padding: 23px 5%;
+                color: #a5bed8;
+                text-align: center;
+                font-size: 12px;
+            }
+
+            @@media(max-width:850px) {
+                .pr-grid {
+                    grid-template-columns: 1fr;
+                }
+
+                .pr-container {
+                    padding: 29px 16px 45px;
+                }
+
+                .pr-summary {
+                    grid-template-columns: 1fr;
+                }
+            }
+
+            @@media(max-width:500px) {
+                .pr-info-grid {
+                    grid-template-columns: 1fr;
+                }
+
+                .pr-route {
+                    padding: 14px;
+                }
+
+                .pr-route-point strong {
+                    font-size: 13px;
+                }
+
+                .pr-heading h1 {
+                    font-size: 25px;
+                }
+
+                .pr-summary {
+                    padding: 20px;
+                }
+
+                .pr-card-body {
+                    padding: 17px;
+                }
+
+                .pr-card-head {
+                    padding: 18px;
+                }
+            }
+
+            @@media print {
+                .pr-nav, .pr-actions, .pr-footer {
+                    display: none;
+                }
+
+                body {
+                    background: white;
+                }
+
+                .pr-container {
+                    padding: 0;
+                }
+
+                .pr-card, .pr-summary {
+                    break-inside: avoid;
+                }
+
+                .pr-summary {
+                    background: #10233b !important;
+                    print-color-adjust: exact;
+                }
+            }
+    </style>
+</head>
+
+<body>
+    <header class="pr-nav">
+        <div class="pr-nav-inner">
+            <a asp-controller="Tracking" asp-action="Index"
+               class="pr-logo">
+                <span class="pr-logo-icon">
+                    <span class="material-symbols-outlined">
+                        package_2
+                    </span>
+                </span>
+                CargoTrack
+            </a>
+
+            <a asp-controller="Tracking" asp-action="Index"
+               class="pr-top-link">
+                <span class="material-symbols-outlined">search</span>
+                Kargo Takip
+            </a>
+        </div>
+    </header>
+
+    <main class="pr-container">
+
+        <div class="pr-heading">
+            <div>
+                <div class="pr-eyebrow">
+                    CARGOTRACK / GÖNDERİ TAKİBİ
+                </div>
+                <h1>Kargo Takip Sonucu</h1>
+                <p>
+                    Gönderinizin güncel durumunu ve hareketlerini inceleyin.
+                </p>
+            </div>
+
+            <div class="pr-actions">
+                <button type="button"
+                        class="pr-btn"
+                        onclick="window.print()">
+                    <span class="material-symbols-outlined">print</span>
+                    Yazdır
+                </button>
+
+                <a asp-controller="Tracking" asp-action="Index"
+                   class="pr-btn primary">
+                    <span class="material-symbols-outlined">search</span>
+                    Yeni Sorgulama
+                </a>
+            </div>
+        </div>
+
+        <div class="pr-summary">
+            <div>
+                <div class="pr-summary-label">TAKİP NUMARASI</div>
+                <div class="pr-tracking">@Model.TrackingNumber</div>
+            </div>
+
+            <div>
+                <span class="pr-status @statusClass">
+                    <span class="material-symbols-outlined">
+                        @statusIcon
+                    </span>
+                    @StatusName(Model.Status)
+                </span>
+            </div>
+        </div>
+
+        <div class="pr-grid">
+
+            <div>
+                <section class="pr-card">
+                    <div class="pr-card-head">
+                        <h2>Gönderi Yolculuğu</h2>
+                        <p>
+                            Çıkış noktasından varış noktasına taşıma bilgileri.
+                        </p>
+                    </div>
+
+                    <div class="pr-card-body">
+
+                        <div class="pr-route">
+                            <div class="pr-route-point">
+                                <small>ÇIKIŞ NOKTASI</small>
+                                <strong>@Model.OriginBranchCity</strong>
+                                <span>@Model.OriginBranchName</span>
+                            </div>
+
+                            <span class="material-symbols-outlined pr-route-arrow">
+                                arrow_forward
+                            </span>
+
+                            <div class="pr-route-point">
+                                <small>VARIŞ NOKTASI</small>
+                                <strong>@Model.DestinationBranchCity</strong>
+                                <span>@Model.DestinationBranchName</span>
+                            </div>
+                        </div>
+
+                        <div class="pr-progress">
+                            <div class="pr-info-label">
+                                OPERASYON AŞAMASI
+                            </div>
+
+                            <div class="pr-progress-bar">
+                                <div class="pr-progress-fill"
+                                     style="width:@(stepIndex * 20)%">
+                                </div>
+                            </div>
+
+                            <div class="pr-progress-note">
+                                @if (isDelivered)
+                                {
+                                    <span>
+                                        Gönderiniz başarıyla teslim edildi.
+                                    </span>
+                                }
+                                else if (isReturned)
+                                {
+                                    <span>
+                                        Kargonuz göndericiye iade edildi.
+                                    </span>
+                                }
+                                else if (isProblem)
+                                {
+                                    <span>
+                                        Gönderinizin teslimat veya iade
+                                        sürecinde takip gerektiren bir durum var.
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span>
+                                        Gönderinizin mevcut aşaması:
+                                        @StatusName(Model.Status).
+                                    </span>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="pr-card">
+                    <div class="pr-card-head">
+                        <h2>Kargo Hareket Geçmişi</h2>
+                        <p>
+                            Sisteme kaydedilen gönderi durum güncellemeleri.
+                        </p>
+                    </div>
+
+                    <div class="pr-card-body">
+                        @if (!movements.Any())
+                        {
+                            <div class="pr-info">
+                                Bu gönderi için henüz hareket kaydı yok.
+                            </div>
+                        }
+                        else
+                        {
+                            @foreach (var movement in movements)
+                            {
+                                <div class="pr-timeline-item">
+                                    <div class="pr-timeline-icon">
+                                        <span class="material-symbols-outlined">
+                                            package_2
+                                        </span>
+                                    </div>
+
+                                    <div>
+                                        <div class="pr-movement-title">
+                                            @StatusName(movement.Status)
+                                        </div>
+
+                                        <div class="pr-movement-time">
+                                            @movement.MovementDate.ToString(
+                                                "dd MMMM yyyy HH:mm", culture)
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        }
+                    </div>
+                </section>
+            </div>
+
+            <aside>
+                <section class="pr-card">
+                    <div class="pr-card-head">
+                        <h2>Gönderi Bilgileri</h2>
+                        <p>Gönderinizin tarih ve şube bilgileri.</p>
+                    </div>
+
+                    <div class="pr-card-body">
+                        <div class="pr-info-grid">
+                            <div>
+                                <div class="pr-info-label">
+                                    Gönderi Tarihi
+                                </div>
+                                <div class="pr-info-value">
+                                    @Model.CreatedDate.ToString(
+                                        "dd MMMM yyyy", culture)
+                                </div>
+                            </div>
+
+                            <div>
+                                <div class="pr-info-label">
+                                    Tahmini Teslimat
+                                </div>
+                                <div class="pr-info-value">
+                                    @Model.EstimatedDeliveryDate.ToString(
+                                        "dd MMMM yyyy", culture)
+                                </div>
+                            </div>
+
+                            <div>
+                                <div class="pr-info-label">
+                                    Çıkış Şubesi
+                                </div>
+                                <div class="pr-info-value">
+                                    @Model.OriginBranchName
+                                </div>
+                            </div>
+
+                            <div>
+                                <div class="pr-info-label">
+                                    Varış Şubesi
+                                </div>
+                                <div class="pr-info-value">
+                                    @Model.DestinationBranchName
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="pr-card">
+                    <div class="pr-card-head">
+                        <h2>Teslimat Bilgileri</h2>
+                        <p>Gönderinizin güncel teslimat sonucu.</p>
+                    </div>
+
+                    <div class="pr-card-body">
+
+                        <div class="pr-date-box">
+                            <span>
+                                @(Model.DeliveredAt.HasValue
+                                    ? "Gerçek Teslimat Tarihi"
+                                    : "Tahmini Teslimat Tarihi")
+                            </span>
+                            <strong>
+                                @((Model.DeliveredAt
+                                    ?? Model.EstimatedDeliveryDate)
+                                    .ToString("dd MMMM yyyy", culture))
+                            </strong>
+                        </div>
+
+                        <div class="pr-info">
+                            <span class="material-symbols-outlined"
+                                  style="font-size:18px;margin-right:6px">
+                                info
+                            </span>
+
+                            @if (isDelivered)
+                            {
+                                <span>
+                                    Gönderiniz teslim edilmiştir.
+                                </span>
+                            }
+                            else if (isReturned)
+                            {
+                                <span>
+                                    Gönderi iade işlemi tamamlanmıştır.
+                                </span>
+                            }
+                            else if (isProblem)
+                            {
+                                <span>
+                                    Gönderiyle ilgili operasyonel bir
+                                    sorun veya iade süreci bulunuyor.
+                                </span>
+                            }
+                            else
+                            {
+                                <span>
+                                    Gönderi henüz teslim edilmedi.
+                                    Güncel aşamaları hareket geçmişinden
+                                    takip edebilirsiniz.
+                                </span>
+                            }
+                        </div>
+
+                    </div>
+                </section>
+
+                <div class="pr-info">
+                    Bu sayfa herkese açık kargo takibi içindir.
+                    Müşteri adresleri, telefon numaraları,
+                    teslim alan kişinin kimliği ve teslimat
+                    doğrulama kodları bu ekranda paylaşılmaz.
+                </div>
+            </aside>
+        </div>
+    </main>
+
+    <footer class="pr-footer">
+        © @DateTime.Now.Year CargoTrack · Kargo Takip Sistemi
+    </footer>
+</body>
+</html>

@@ -1,183 +1,308 @@
-﻿@model CargoTrack.DTO.DashboardDtos.UserDashboardDto
+﻿@using CargoTrack.Entity.Enums
+@model CargoTrack.DTO.DashboardDtos.UserDashboardDto
 
-<style>
-    .user-dashboard {
-        margin: 25px 0;
-    }
+@await Html.PartialAsync("~/Views/Shared/_UserStyles.cshtml")
 
-    .user-stats {
-        display: grid;
-        grid-template-columns: repeat( auto-fit, minmax(160px, 1fr));
-        gap: 12px;
-        margin: 20px 0;
-    }
+@{
+    string StatusName(CargoStatus status) => status switch
+    {
+        CargoStatus.Created => "Oluşturuldu",
+        CargoStatus.AtOriginBranch => "Çıkış Şubesinde",
+        CargoStatus.AtTransferCenter => "Transfer Merkezinde",
+        CargoStatus.AtDestinationBranch => "Varış Şubesinde",
+        CargoStatus.OutForDelivery => "Dağıtımda",
+        CargoStatus.Delivered => "Teslim Edildi",
+        CargoStatus.DeliveryFailed => "Teslim Edilemedi",
+        CargoStatus.ReturnInProgress => "İade Sürecinde",
+        CargoStatus.ReturnedToSender => "İade Edildi",
+        _ => status.ToString()
+    };
 
-    .user-stat {
-        background: white;
-        padding: 20px;
-        border: 1px solid #e2e8f0;
-        border-radius: 10px;
-    }
+    string StatusClass(CargoStatus status) => status switch
+    {
+        CargoStatus.Delivered => "done",
+        CargoStatus.DeliveryFailed => "danger",
+        CargoStatus.ReturnInProgress => "warning",
+        CargoStatus.ReturnedToSender => "muted",
+        CargoStatus.OutForDelivery => "warning",
+        _ => ""
+    };
+}
 
-    .user-stat-label {
-        color: #64748b;
-        font-size: 13px;
-    }
+<section class="uc-page">
 
-    .user-stat-number {
-        font-size: 26px;
-        font-weight: bold;
-        margin-top: 9px;
-    }
-
-    .user-section {
-        background: white;
-        border: 1px solid #e2e8f0;
-        border-radius: 10px;
-        padding: 18px;
-        margin-bottom: 18px;
-        overflow-x: auto;
-    }
-</style>
-
-<section class="user-dashboard">
-
-    <h2>Kargo Özetim</h2>
-
-    <div class="user-stats">
-
-        <div class="user-stat">
-            <div class="user-stat-label">Toplam Kargom</div>
-            <div class="user-stat-number">@Model.TotalCargos</div>
+    <div class="uc-heading">
+        <div>
+            <div class="uc-eyebrow">CARGOTRACK / MÜŞTERİ PANELİ</div>
+            <h1>Gönderi Özetim</h1>
+            <p>
+                Kargolarınızın güncel durumunu tek yerden takip edin.
+            </p>
         </div>
 
-        <div class="user-stat">
-            <div class="user-stat-label">Gelen</div>
-            <div class="user-stat-number">@Model.IncomingCargos</div>
-        </div>
-
-        <div class="user-stat">
-            <div class="user-stat-label">Gönderilen</div>
-            <div class="user-stat-number">@Model.OutgoingCargos</div>
-        </div>
-
-        <div class="user-stat">
-            <div class="user-stat-label">Aktif</div>
-            <div class="user-stat-number">@Model.ActiveCargos</div>
-        </div>
-
-        <div class="user-stat">
-            <div class="user-stat-label">Teslim Edilen</div>
-            <div class="user-stat-number">@Model.DeliveredCargos</div>
-        </div>
-
-        <div class="user-stat">
-            <div class="user-stat-label">İade Edilen</div>
-            <div class="user-stat-number">@Model.ReturnedCargos</div>
-        </div>
-
+        <a asp-controller="UserCargos"
+           asp-action="Index"
+           class="uc-button primary">
+            <span class="material-symbols-outlined">inventory_2</span>
+            Tüm Kargolarım
+        </a>
     </div>
 
-    <div class="user-section">
+    <div class="uc-stats">
 
-        <h3>Son Kargolarım</h3>
+        <div class="uc-stat featured">
+            <div>
+                <div class="uc-stat-label">Toplam Kargom</div>
+                <div class="uc-stat-value">@Model.TotalCargos</div>
+                <div class="uc-stat-note">Gönderdiğiniz ve aldığınız</div>
+            </div>
+            <div class="uc-stat-icon">
+                <span class="material-symbols-outlined">package_2</span>
+            </div>
+        </div>
+
+        <div class="uc-stat">
+            <div>
+                <div class="uc-stat-label">Aktif Gönderiler</div>
+                <div class="uc-stat-value">@Model.ActiveCargos</div>
+                <div class="uc-stat-note">Teslimat süreci devam ediyor</div>
+            </div>
+            <div class="uc-stat-icon">
+                <span class="material-symbols-outlined">local_shipping</span>
+            </div>
+        </div>
+
+        <div class="uc-stat">
+            <div>
+                <div class="uc-stat-label">Teslim Edilen</div>
+                <div class="uc-stat-value">@Model.DeliveredCargos</div>
+                <div class="uc-stat-note">Başarıyla tamamlananlar</div>
+            </div>
+            <div class="uc-stat-icon green">
+                <span class="material-symbols-outlined">task_alt</span>
+            </div>
+        </div>
+
+        <div class="uc-stat">
+            <div>
+                <div class="uc-stat-label">İade Edilen</div>
+                <div class="uc-stat-value">@Model.ReturnedCargos</div>
+                <div class="uc-stat-note">Göndericiye iade edilenler</div>
+            </div>
+            <div class="uc-stat-icon red">
+                <span class="material-symbols-outlined">assignment_return</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- GELEN / GİDEN -->
+    <div class="uc-card">
+        <div class="uc-card-head">
+            <div>
+                <h2>Gönderi Hareketliliğim</h2>
+                <p>Alıcı ve gönderici olarak gönderi sayılarınız.</p>
+            </div>
+        </div>
+
+        <div class="uc-card-body">
+            <div style="display:grid;
+                grid-template-columns:repeat(2,minmax(0,1fr));
+                gap:15px">
+
+                <div style="padding:20px;
+                    background:#f1f6fb;
+                    border-radius:12px">
+                    <div style="display:flex;
+                        gap:10px;
+                        align-items:center;
+                        margin-bottom:13px">
+                        <span class="material-symbols-outlined"
+                              style="color:#286392">
+                            move_to_inbox
+                        </span>
+                        <strong style="font-size:12px;color:#52728f">
+                            Gelen Kargolar
+                        </strong>
+                    </div>
+
+                    <strong style="font-size:29px;color:#143b60">
+                        @Model.IncomingCargos
+                    </strong>
+                </div>
+
+                <div style="padding:20px;
+                    background:#fff5e9;
+                    border-radius:12px">
+                    <div style="display:flex;
+                        gap:10px;
+                        align-items:center;
+                        margin-bottom:13px">
+                        <span class="material-symbols-outlined"
+                              style="color:#e58a00">
+                            outbox
+                        </span>
+                        <strong style="font-size:12px;color:#a57b3d">
+                            Gönderdiğim Kargolar
+                        </strong>
+                    </div>
+
+                    <strong style="font-size:29px;color:#143b60">
+                        @Model.OutgoingCargos
+                    </strong>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SON KARGOLAR -->
+    <div class="uc-card">
+        <div class="uc-card-head">
+            <div>
+                <h2>Son Kargolarım</h2>
+                <p>En son oluşturulan gönderileriniz.</p>
+            </div>
+
+            <a asp-controller="UserCargos"
+               asp-action="Index"
+               class="uc-button">
+                Tümünü Gör
+                <span class="material-symbols-outlined">arrow_forward</span>
+            </a>
+        </div>
 
         @if (!Model.RecentCargos.Any())
         {
-            <p>Henüz kargonuz bulunmuyor.</p>
+            <div class="uc-empty">
+                <span class="material-symbols-outlined">
+                    inventory_2
+                </span>
+                Henüz size ait bir gönderi bulunmuyor.
+            </div>
         }
         else
         {
-            <table>
-                <thead>
-                    <tr>
-                        <th>Takip No</th>
-                        <th>Yön</th>
-                        <th>Durum</th>
-                        <th>Tahmini Teslimat</th>
-                        <th>İşlem</th>
-                    </tr>
-                </thead>
-
-                <tbody>
-                    @foreach (var cargo in Model.RecentCargos)
-                    {
+            <div class="uc-table-scroll">
+                <table class="uc-table">
+                    <thead>
                         <tr>
-                            <td>@cargo.TrackingNumber</td>
-                            <td>@cargo.Direction</td>
-                            <td>@cargo.Status</td>
-                            <td>
-                                @(cargo.EstimatedDeliveryDate
-                                    .ToString("dd.MM.yyyy"))
-                            </td>
-                            <td>
-                                <a asp-controller="UserCargos"
-                                   asp-action="Details"
-                                   asp-route-id="@cargo.Id">
-                                    Detay
-                                </a>
-                            </td>
+                            <th>TAKİP NUMARASI</th>
+                            <th>YÖN</th>
+                            <th>DURUM</th>
+                            <th>OLUŞTURULMA</th>
+                            <th>TAHMİNİ TESLİMAT</th>
+                            <th>İŞLEM</th>
                         </tr>
-                    }
-                </tbody>
-            </table>
-        }
+                    </thead>
 
+                    <tbody>
+                        @foreach (var cargo in Model.RecentCargos)
+                        {
+                            <tr>
+                                <td>
+                                    <a asp-controller="UserCargos"
+                                       asp-action="Details"
+                                       asp-route-id="@cargo.Id"
+                                       class="uc-tracking">
+                                        @cargo.TrackingNumber
+                                    </a>
+                                </td>
+
+                                <td>@cargo.Direction</td>
+
+                                <td>
+                                    <span class="uc-status @StatusClass(cargo.Status)">
+                                        @StatusName(cargo.Status)
+                                    </span>
+                                </td>
+
+                                <td>
+                                    @cargo.CreatedDate.ToString("dd.MM.yyyy")
+                                </td>
+
+                                <td>
+                                    @cargo.EstimatedDeliveryDate.ToString("dd.MM.yyyy")
+                                </td>
+
+                                <td>
+                                    <a asp-controller="UserCargos"
+                                       asp-action="Details"
+                                       asp-route-id="@cargo.Id"
+                                       class="uc-button">
+                                        Detay
+                                        <span class="material-symbols-outlined">
+                                            arrow_forward
+                                        </span>
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
     </div>
 
-    <div class="user-section">
+    <!-- SON HAREKETLER -->
+    <div class="uc-card">
+        <div class="uc-card-head">
+            <div>
+                <h2>Son Kargo Hareketleri</h2>
+                <p>Gönderilerinizin en son durum güncellemeleri.</p>
+            </div>
 
-        <h3>Son Kargo Hareketleri</h3>
+            <span class="uc-status">
+                @Model.RecentMovements.Count kayıt
+            </span>
+        </div>
 
-        @if (!Model.RecentMovements.Any())
-        {
-            <p>Henüz hareket kaydı bulunmuyor.</p>
-        }
-        else
-        {
-            <table>
-                <thead>
-                    <tr>
-                        <th>Takip No</th>
-                        <th>Durum</th>
-                        <th>Tarih</th>
-                        <th>Açıklama</th>
-                    </tr>
-                </thead>
-
-                <tbody>
+        <div class="uc-card-body">
+            @if (!Model.RecentMovements.Any())
+            {
+                <div class="uc-empty">
+                    <span class="material-symbols-outlined">
+                        history
+                    </span>
+                    Henüz hareket kaydı bulunmuyor.
+                </div>
+            }
+            else
+            {
+                <div class="uc-timeline">
                     @foreach (var movement in Model.RecentMovements)
                     {
-                        <tr>
-                            <td>
-                                <a asp-controller="UserCargos"
-                                   asp-action="Details"
-                                   asp-route-id="@movement.CargoId">
-                                    @movement.TrackingNumber
-                                </a>
-                            </td>
+                        <div class="uc-timeline-item">
+                            <div class="uc-timeline-dot">
+                                <span class="material-symbols-outlined">
+                                    package_2
+                                </span>
+                            </div>
 
-                            <td>@movement.Status</td>
+                            <div style="flex:1;min-width:0">
+                                <div class="uc-timeline-title">
+                                    <a asp-controller="UserCargos"
+                                       asp-action="Details"
+                                       asp-route-id="@movement.CargoId"
+                                       class="uc-tracking">
+                                        @movement.TrackingNumber
+                                    </a>
+                                    · @StatusName(movement.Status)
+                                </div>
 
-                            <td>
-                                @(movement.MovementDate
-                                    .AddHours(3)
-                                    .ToString("dd.MM.yyyy HH:mm"))
-                            </td>
+                                <div class="uc-timeline-date">
+                                    @movement.MovementDate.AddHours(3).ToString("dd.MM.yyyy HH:mm")
+                                </div>
 
-                            <td>@movement.Description</td>
-                        </tr>
+                                @if (!string.IsNullOrWhiteSpace(movement.Description))
+                                {
+                                    <div class="uc-timeline-desc">
+                                        @movement.Description
+                                    </div>
+                                }
+                            </div>
+                        </div>
                     }
-                </tbody>
-            </table>
-        }
-
+                </div>
+            }
+        </div>
     </div>
-
-    <a asp-controller="UserCargos"
-       asp-action="Index"
-       class="create-link">
-        Bütün Kargolarım
-    </a>
-
 </section>

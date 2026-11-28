@@ -3,93 +3,898 @@
 @model CargoTrack.DTO.CargoDtos.ChangeCargoStatusDto
 
 @{
-    ViewData["Title"] = "Şube Kargo İşlemi";
+    Layout = "~/Views/Shared/_PanelLayout.cshtml";
+    ViewData["Title"] = "Kargo Durum Yönetimi";
 
-    var employees =
-        ViewBag.Employees as List<EmployeeDto>
+    var employees = ViewBag.Employees as List<EmployeeDto>
         ?? new List<EmployeeDto>();
+
+    var currentStatus = (CargoStatus)ViewBag.CurrentStatus;
+    var trackingNumber = ViewBag.TrackingNumber?.ToString() ?? "-";
+
+    var labels = new Dictionary<CargoStatus, string>
+    {
+        [CargoStatus.Created] = "Oluşturuldu",
+        [CargoStatus.AtOriginBranch] = "Çıkış Şubesinde",
+        [CargoStatus.AtTransferCenter] = "Transfer Merkezinde",
+        [CargoStatus.AtDestinationBranch] = "Varış Şubesinde",
+        [CargoStatus.OutForDelivery] = "Dağıtımda",
+        [CargoStatus.Delivered] = "Teslim Edildi",
+        [CargoStatus.DeliveryFailed] = "Teslim Edilemedi",
+        [CargoStatus.ReturnInProgress] = "İade Sürecinde",
+        [CargoStatus.ReturnedToSender] = "İade Edildi"
+    };
+
+    var nextStatuses = currentStatus switch
+    {
+        CargoStatus.Created =>
+            new[] { CargoStatus.AtOriginBranch },
+
+        CargoStatus.AtOriginBranch =>
+            new[] { CargoStatus.AtTransferCenter },
+
+        CargoStatus.AtTransferCenter =>
+            new[] { CargoStatus.AtDestinationBranch },
+
+        CargoStatus.AtDestinationBranch =>
+            new[] { CargoStatus.OutForDelivery },
+
+        CargoStatus.OutForDelivery =>
+            new[] { CargoStatus.Delivered, CargoStatus.DeliveryFailed },
+
+        CargoStatus.DeliveryFailed =>
+            new[] { CargoStatus.OutForDelivery },
+
+        CargoStatus.ReturnInProgress =>
+            new[] { CargoStatus.ReturnedToSender },
+
+        _ => Array.Empty<CargoStatus>()
+    };
 }
 
-<div class="container py-4">
+<style>
+    .ms-page {
+        color: #10233b;
+        padding-bottom: 35px;
+    }
 
-    <h2>Şube Kargo İşlemi</h2>
+    .ms-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 16px;
+        margin: 20px 0 26px;
+    }
 
-    <p>
-        <strong>Takip No:</strong>
-        @ViewBag.TrackingNumber
-    </p>
+    .ms-eyebrow {
+        color: #ec8500;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 1.3px;
+        margin-bottom: 9px;
+    }
 
-    <p>
-        <strong>Mevcut Durum:</strong>
-        @ViewBag.CurrentStatus
-    </p>
+    .ms-header h1 {
+        margin: 0 0 8px;
+        font-size: 29px;
+        font-weight: 800;
+        letter-spacing: -.8px;
+    }
 
-    <form asp-action="Status" method="post">
+    .ms-subtitle {
+        color: #8597ac;
+        font-size: 13px;
+        margin: 0;
+    }
 
-        @Html.AntiForgeryToken()
+    .ms-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        border: 1px solid #dae4ef;
+        background: white;
+        color: #173858;
+        border-radius: 10px;
+        padding: 12px 17px;
+        font-size: 12px;
+        font-weight: 800;
+        text-decoration: none;
+        cursor: pointer;
+    }
 
-        <input asp-for="CargoId" type="hidden" />
+        .ms-button:hover {
+            background: #f3f6fa;
+            color: #173858;
+        }
 
-        <div asp-validation-summary="All"
-             class="text-danger"></div>
+        .ms-button.primary {
+            background: #ff9000;
+            color: #10233b;
+            border-color: #ff9000;
+        }
 
-        <div class="mb-3">
-            <label>Yeni Durum</label>
+            .ms-button.primary:hover {
+                background: #ffaa35;
+            }
 
-            <select asp-for="NewStatus"
-                    asp-items="Html.GetEnumSelectList<CargoStatus>()"
-                    class="form-select">
-            </select>
+        .ms-button:disabled {
+            opacity: .55;
+            cursor: not-allowed;
+        }
+
+        .ms-button .material-symbols-outlined {
+            font-size: 19px;
+        }
+
+    .ms-grid {
+        display: grid;
+        grid-template-columns: minmax(0,1.65fr) minmax(290px,1fr);
+        align-items: start;
+        gap: 20px;
+    }
+
+    .ms-card {
+        background: white;
+        border: 1px solid #e1e9f2;
+        border-radius: 17px;
+        overflow: hidden;
+        min-width: 0;
+    }
+
+    .ms-card-head {
+        padding: 24px;
+        border-bottom: 1px solid #edf1f6;
+        display: flex;
+        align-items: center;
+        gap: 13px;
+    }
+
+    .ms-icon {
+        width: 43px;
+        height: 43px;
+        background: #fff1df;
+        color: #ee8800;
+        border-radius: 12px;
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+    }
+
+        .ms-icon .material-symbols-outlined {
+            font-size: 22px;
+        }
+
+    .ms-card-head h2 {
+        font-size: 17px;
+        font-weight: 800;
+        margin: 0 0 5px;
+    }
+
+    .ms-card-head p {
+        color: #8b9db1;
+        font-size: 12px;
+        margin: 0;
+    }
+
+    .ms-card-body {
+        padding: 25px;
+    }
+
+    .ms-field {
+        margin-bottom: 21px;
+    }
+
+        .ms-field label {
+            display: block;
+            color: #344d68;
+            font-size: 12px;
+            font-weight: 800;
+            margin-bottom: 9px;
+        }
+
+    .ms-control {
+        width: 100%;
+        min-height: 46px;
+        padding: 12px 14px;
+        background: #fff;
+        color: #193854;
+        border: 1px solid #dce5f0;
+        border-radius: 10px;
+        font-size: 13px;
+        outline: none;
+    }
+
+        .ms-control:focus {
+            border-color: #ff9000;
+            box-shadow: 0 0 0 3px rgba(255,144,0,.1);
+        }
+
+    textarea.ms-control {
+        min-height: 105px;
+        resize: vertical;
+    }
+
+    .ms-form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 15px;
+    }
+
+    .ms-section {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: #e38400;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 1px;
+        margin: 8px 0 19px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid #e9eef4;
+    }
+
+        .ms-section .material-symbols-outlined {
+            font-size: 19px;
+        }
+
+    .ms-note {
+        display: flex;
+        gap: 10px;
+        padding: 15px;
+        border-radius: 11px;
+        background: #f0f5fb;
+        color: #527497;
+        font-size: 12px;
+        line-height: 1.7;
+        margin-bottom: 22px;
+    }
+
+        .ms-note .material-symbols-outlined {
+            font-size: 19px;
+            flex-shrink: 0;
+        }
+
+        .ms-note.warning {
+            background: #fff5e8;
+            color: #9c660f;
+        }
+
+        .ms-note.danger {
+            background: #fff0f1;
+            color: #aa3746;
+        }
+
+    .ms-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        flex-wrap: wrap;
+        padding-top: 8px;
+    }
+
+    .ms-summary {
+        background: linear-gradient(135deg,#0b1c30,#1b3858);
+        color: white;
+        padding: 24px;
+    }
+
+    .ms-summary-eyebrow {
+        color: #ff9b23;
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 1.3px;
+        margin-bottom: 13px;
+    }
+
+    .ms-summary h2 {
+        font-size: 20px;
+        font-weight: 800;
+        margin: 0 0 8px;
+    }
+
+    .ms-summary p {
+        color: #aec3dc;
+        font-size: 12px;
+        margin: 0;
+        line-height: 1.7;
+    }
+
+    .ms-summary-body {
+        padding: 23px;
+    }
+
+    .ms-summary-item {
+        margin-bottom: 21px;
+    }
+
+    .ms-summary-label {
+        color: #8a9db3;
+        font-size: 11px;
+        font-weight: 700;
+        margin-bottom: 8px;
+    }
+
+    .ms-summary-value {
+        color: #1b3c60;
+        font-size: 13px;
+        font-weight: 800;
+        overflow-wrap: anywhere;
+    }
+
+    .ms-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        border-radius: 30px;
+        background: #edf3fa;
+        color: #315f8a;
+        padding: 9px 12px;
+        font-size: 11px;
+        font-weight: 800;
+    }
+
+        .ms-pill::before {
+            content: "";
+            width: 7px;
+            height: 7px;
+            background: currentColor;
+            border-radius: 50%;
+        }
+
+    .ms-divider {
+        border: 0;
+        border-top: 1px solid #edf1f6;
+        margin: 20px 0;
+    }
+
+    .ms-step {
+        display: flex;
+        gap: 11px;
+        margin-bottom: 22px;
+    }
+
+    .ms-step-number {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        background: #edf3fa;
+        color: #315d86;
+        flex-shrink: 0;
+        display: grid;
+        place-items: center;
+        font-size: 11px;
+        font-weight: 800;
+    }
+
+    .ms-step strong {
+        display: block;
+        color: #213d5c;
+        font-size: 12px;
+        margin-bottom: 5px;
+    }
+
+    .ms-step p {
+        color: #8b9caf;
+        font-size: 11px;
+        line-height: 1.6;
+        margin: 0;
+    }
+
+    .ms-validation {
+        color: #c23e4c;
+        font-size: 12px;
+        margin-bottom: 15px;
+    }
+
+        .ms-validation ul {
+            margin: 0;
+            padding-left: 18px;
+        }
+
+    .ms-hidden {
+        display: none !important;
+    }
+
+    @@media(max-width:1050px) {
+        .ms-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @@media(max-width:650px) {
+        .ms-form-grid {
+            grid-template-columns: 1fr;
+            gap: 0;
+        }
+
+        .ms-header h1 {
+            font-size: 25px;
+        }
+
+        .ms-card-body,
+        .ms-summary-body {
+            padding: 18px;
+        }
+
+        .ms-actions .ms-button {
+            flex: 1;
+        }
+    }
+</style>
+
+<div class="ms-page">
+
+    <div class="ms-header">
+        <div>
+            <div class="ms-eyebrow">
+                CARGOTRACK / ŞUBE OPERASYONLARI
+            </div>
+
+            <h1>Kargo Durum Yönetimi</h1>
+
+            <p class="ms-subtitle">
+                Kargo hareketini kaydedin ve teslimat sürecini yönetin.
+            </p>
         </div>
 
-        <div class="mb-3">
-            <label>Açıklama</label>
+        <a asp-controller="ManagerCargos"
+           asp-action="Index"
+           class="ms-button">
 
-            <textarea asp-for="Description"
-                      class="form-control"></textarea>
-        </div>
+            <span class="material-symbols-outlined">
+                arrow_back
+            </span>
 
-        <div class="mb-3">
-            <label>İşlemi Yapan Çalışan</label>
-
-            <select asp-for="EmployeeId"
-                    class="form-select">
-
-                <option value="">Çalışan seçiniz</option>
-
-                @foreach (var employee in employees)
-                {
-                    <option value="@employee.Id">
-                        @employee.FullName
-                    </option>
-                }
-            </select>
-        </div>
-
-        <div class="mb-3">
-            <label>Teslimat Kodu</label>
-
-            <input asp-for="VerificationCode"
-                   maxlength="6"
-                   inputmode="numeric"
-                   autocomplete="off"
-                   class="form-control" />
-        </div>
-
-        <div class="mb-3">
-            <label>Teslim Alan Kişi</label>
-
-            <input asp-for="ReceivedName"
-                   class="form-control" />
-        </div>
-
-        <button type="submit" class="btn btn-primary">
-            Durumu Güncelle
-        </button>
-
-        <a asp-action="Index" class="btn btn-secondary">
-            Geri Dön
+            Şube Kargolarına Dön
         </a>
+    </div>
 
-    </form>
+    <div class="ms-grid">
+
+        <!-- SOL: DURUM GÜNCELLEME -->
+        <div class="ms-card">
+
+            <div class="ms-card-head">
+                <div class="ms-icon">
+                    <span class="material-symbols-outlined">
+                        published_with_changes
+                    </span>
+                </div>
+
+                <div>
+                    <h2>Yeni Kargo Hareketi</h2>
+                    <p>Geçerli durum geçişini ve işlem bilgilerini girin.</p>
+                </div>
+            </div>
+
+            <div class="ms-card-body">
+
+                @if (!nextStatuses.Any())
+                {
+                    <div class="ms-note">
+                        <span class="material-symbols-outlined">
+                            task_alt
+                        </span>
+
+                        <span>
+                            Bu kargo için seçilebilecek yeni bir durum
+                            bulunmuyor. İşlem tamamlanmış olabilir.
+                        </span>
+                    </div>
+                }
+                else
+                {
+                    <form asp-controller="ManagerCargos"
+                          asp-action="Status"
+                          method="post"
+                          id="statusForm">
+
+                        @Html.AntiForgeryToken()
+
+                        <input asp-for="CargoId" type="hidden" />
+
+                        <div asp-validation-summary="All"
+                             class="ms-validation"></div>
+
+                        <div class="ms-section">
+                            <span class="material-symbols-outlined">
+                                route
+                            </span>
+                            DURUM DEĞİŞİKLİĞİ
+                        </div>
+
+                        <div class="ms-field">
+                            <label for="NewStatus">
+                                Yeni Kargo Durumu *
+                            </label>
+
+                            <select asp-for="NewStatus"
+                                    id="NewStatus"
+                                    class="ms-control"
+                                    required>
+
+                                @foreach (var status in nextStatuses)
+                                {
+                                    <option value="@((int)status)">
+                                        @labels[status]
+                                    </option>
+                                }
+
+                            </select>
+                        </div>
+
+                        <div class="ms-field">
+                            <label for="Description">
+                                İşlem Açıklaması
+                            </label>
+
+                            <textarea asp-for="Description"
+                                      id="Description"
+                                      class="ms-control"
+                                      maxlength="500"
+                                      placeholder="Kargo hareketiyle ilgili açıklama giriniz..."></textarea>
+                        </div>
+
+                        <div id="failureInfo"
+                             class="ms-note danger ms-hidden">
+
+                            <span class="material-symbols-outlined">
+                                report_problem
+                            </span>
+
+                            <span>
+                                Başarısız teslimat için açıklama zorunludur.
+                                Üçüncü başarısız denemeden sonra iade
+                                süreci otomatik başlatılır.
+                            </span>
+                        </div>
+
+                        <div class="ms-section">
+                            <span class="material-symbols-outlined">
+                                badge
+                            </span>
+                            PERSONEL BİLGİLERİ
+                        </div>
+
+                        <div class="ms-field">
+                            <label for="EmployeeId">
+                                İşlemi Yapan Personel
+                            </label>
+
+                            <select asp-for="EmployeeId"
+                                    id="EmployeeId"
+                                    class="ms-control">
+
+                                <option value="">
+                                    Personel seçiniz
+                                </option>
+
+                                @foreach (var employee in employees)
+                                {
+                                    <option value="@employee.Id">
+                                        @employee.FullName
+                                        (@employee.EmployeeCode)
+                                    </option>
+                                }
+
+                            </select>
+                        </div>
+
+                        <div class="ms-note">
+                            <span class="material-symbols-outlined">
+                                info
+                            </span>
+
+                            <span>
+                                Sadece bağlı olduğunuz şubenin aktif
+                                personelleri listelenir. Teslimatı
+                                tamamlamak için personel seçimi zorunludur.
+                            </span>
+                        </div>
+
+                        <!-- TESLİMAT DOĞRULAMA -->
+                        <div id="deliveryFields" class="ms-hidden">
+
+                            <div class="ms-section">
+                                <span class="material-symbols-outlined">
+                                    verified_user
+                                </span>
+                                TESLİMAT DOĞRULAMA
+                            </div>
+
+                            <div class="ms-note warning">
+                                <span class="material-symbols-outlined">
+                                    key
+                                </span>
+
+                                <span>
+                                    Kargo dağıtıma çıkarıldığında
+                                    sistemin oluşturduğu 6 haneli
+                                    doğrulama kodunu alıcıdan isteyin.
+                                    Doğru kod olmadan teslimat tamamlanamaz.
+                                </span>
+                            </div>
+
+                            <div class="ms-form-grid">
+
+                                <div class="ms-field">
+                                    <label for="VerificationCode">
+                                        Teslimat Kodu *
+                                    </label>
+
+                                    <input asp-for="VerificationCode"
+                                           id="VerificationCode"
+                                           type="text"
+                                           class="ms-control"
+                                           maxlength="6"
+                                           minlength="6"
+                                           pattern="[0-9]{6}"
+                                           inputmode="numeric"
+                                           autocomplete="off"
+                                           placeholder="6 haneli kod" />
+                                </div>
+
+                                <div class="ms-field">
+                                    <label for="ReceivedName">
+                                        Teslim Alan Kişi *
+                                    </label>
+
+                                    <input asp-for="ReceivedName"
+                                           id="ReceivedName"
+                                           class="ms-control"
+                                           maxlength="120"
+                                           placeholder="Ad Soyad" />
+                                </div>
+
+                            </div>
+                        </div>
+
+                        <div id="dispatchInfo"
+                             class="ms-note warning ms-hidden">
+
+                            <span class="material-symbols-outlined">
+                                sms
+                            </span>
+
+                            <span>
+                                Kargo dağıtıma çıktığında yeni teslimat
+                                doğrulama kodu oluşturulur. Bu ekran
+                                kodu doğrudan göstermez veya SMS göndermez.
+                            </span>
+                        </div>
+
+                        <div class="ms-actions">
+                            <a asp-controller="ManagerCargos"
+                               asp-action="Index"
+                               class="ms-button">
+                                Vazgeç
+                            </a>
+
+                            <button type="submit"
+                                    class="ms-button primary"
+                                    id="submitStatus">
+
+                                <span class="material-symbols-outlined">
+                                    save
+                                </span>
+
+                                Durumu Güncelle
+                            </button>
+                        </div>
+
+                    </form>
+                }
+            </div>
+        </div>
+
+        <!-- SAĞ: KARGO ÖZETİ -->
+        <aside class="ms-card">
+
+            <div class="ms-summary">
+                <div class="ms-summary-eyebrow">
+                    CARGOTRACK / OPERASYON ÖZETİ
+                </div>
+
+                <h2>Gönderi Bilgileri</h2>
+
+                <p>
+                    Kargonun mevcut durumu ve işlem süreci
+                </p>
+            </div>
+
+            <div class="ms-summary-body">
+
+                <div class="ms-summary-item">
+                    <div class="ms-summary-label">
+                        TAKİP NUMARASI
+                    </div>
+
+                    <div class="ms-summary-value">
+                        @trackingNumber
+                    </div>
+                </div>
+
+                <div class="ms-summary-item">
+                    <div class="ms-summary-label">
+                        MEVCUT KARGO DURUMU
+                    </div>
+
+                    <span class="ms-pill">
+                        @labels[currentStatus]
+                    </span>
+                </div>
+
+                <div class="ms-summary-item">
+                    <div class="ms-summary-label">
+                        SEÇİLEBİLEN DURUM SAYISI
+                    </div>
+
+                    <div class="ms-summary-value">
+                        @nextStatuses.Length
+                    </div>
+                </div>
+
+                <hr class="ms-divider" />
+
+                <div class="ms-section">
+                    İŞLEM ADIMLARI
+                </div>
+
+                <div class="ms-step">
+                    <div class="ms-step-number">1</div>
+                    <div>
+                        <strong>Durum Seçimi</strong>
+                        <p>
+                            Mevcut durumdan geçilebilecek yeni
+                            durumu belirleyin.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="ms-step">
+                    <div class="ms-step-number">2</div>
+                    <div>
+                        <strong>Personel ve Açıklama</strong>
+                        <p>
+                            İşlemi gerçekleştiren personeli ve
+                            gerekliyse açıklamayı girin.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="ms-step">
+                    <div class="ms-step-number">3</div>
+                    <div>
+                        <strong>Kaydet ve Doğrula</strong>
+                        <p>
+                            Sistem durum geçişini, şube yetkisini
+                            ve teslimat kurallarını kontrol eder.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="ms-note">
+                    <span class="material-symbols-outlined">
+                        shield
+                    </span>
+
+                    <span>
+                        Durum değişiklikleri hareket geçmişine
+                        kaydedilir. Başka bir şubenin yetkisindeki
+                        işlemleri gerçekleştiremezsiniz.
+                    </span>
+                </div>
+
+            </div>
+        </aside>
+    </div>
 </div>
+
+<script>
+    (function() {
+
+        const status = document.getElementById("NewStatus");
+
+        if (!status) return;
+
+        const deliveryFields =
+            document.getElementById("deliveryFields");
+
+        const failureInfo =
+            document.getElementById("failureInfo");
+
+        const dispatchInfo =
+            document.getElementById("dispatchInfo");
+
+        const code =
+            document.getElementById("VerificationCode");
+
+        const receivedName =
+            document.getElementById("ReceivedName");
+
+        const description =
+            document.getElementById("Description");
+
+        const employee =
+            document.getElementById("EmployeeId");
+
+        const form =
+            document.getElementById("statusForm");
+
+        const delivered = "6";
+        const deliveryFailed = "7";
+        const outForDelivery = "5";
+
+        function updateFields() {
+
+            const value = status.value;
+
+            const isDelivered = value === delivered;
+
+            const isFailed = value === deliveryFailed;
+
+            const isDispatch = value === outForDelivery;
+
+            deliveryFields.classList.toggle(
+                "ms-hidden", !isDelivered
+            );
+
+            failureInfo.classList.toggle(
+                "ms-hidden", !isFailed
+            );
+
+            dispatchInfo.classList.toggle(
+                "ms-hidden", !isDispatch
+            );
+
+            code.required = isDelivered;
+            receivedName.required = isDelivered;
+            employee.required = isDelivered;
+            description.required = isFailed;
+
+            if (!isDelivered) {
+                code.value = "";
+                receivedName.value = "";
+            }
+
+            if (isFailed) {
+                description.placeholder =
+                    "Başarısız teslimat nedenini giriniz...";
+            }
+            else {
+                description.placeholder =
+                    "Kargo hareketiyle ilgili açıklama giriniz...";
+            }
+        }
+
+        status.addEventListener("change", updateFields);
+
+        updateFields();
+
+        form.addEventListener("submit", function(event) {
+
+            if (!form.checkValidity()) {
+                return;
+            }
+
+            const selectedText =
+                status.options[status.selectedIndex].text;
+
+            const confirmed = confirm(
+                "Kargo durumunu '" +
+                selectedText.trim() +
+                "' olarak güncellemek istiyor musunuz?"
+            );
+
+            if (!confirmed) {
+                event.preventDefault();
+                return;
+            }
+
+            document.getElementById("submitStatus").disabled = true;
+        });
+
+    })();
+</script>

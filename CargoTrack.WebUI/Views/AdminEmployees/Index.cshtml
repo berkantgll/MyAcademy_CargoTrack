@@ -1,101 +1,1094 @@
 ﻿@model List<CargoTrack.DTO.EmployeeDtos.EmployeeDto>
 
 @{
-    ViewData["Title"] = "Çalışan Yönetimi";
+    Layout = "~/Views/Shared/_PanelLayout.cshtml";
+    ViewData["Title"] = "Personel Yönetimi";
 
-    var branches =
-        ViewBag.Branches as List<CargoTrack.DTO.BranchDtos.BranchDto>
+    var employees = Model ?? new List<CargoTrack.DTO.EmployeeDtos.EmployeeDto>();
+
+    var branches = ViewBag.Branches as List<CargoTrack.DTO.BranchDtos.BranchDto>
         ?? new List<CargoTrack.DTO.BranchDtos.BranchDto>();
+
+    var total = employees.Count;
+    var active = employees.Count(x => x.IsActive);
+    var passive = total - active;
+    var branchCount = employees.Select(x => x.BranchId).Distinct().Count();
 }
 
-<div class="container py-4">
+<style>
+    .emp-page {
+        color: #10233b;
+    }
 
-    <h2>Çalışan Yönetimi</h2>
+    .emp-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 18px;
+        margin: 18px 0 26px;
+    }
+
+    .emp-eyebrow {
+        color: #ec8500;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 1.4px;
+        margin-bottom: 8px;
+    }
+
+    .emp-head h1 {
+        margin: 0 0 8px;
+        font-size: 29px;
+        font-weight: 800;
+        letter-spacing: -.8px;
+    }
+
+    .emp-sub {
+        margin: 0;
+        color: #8596aa;
+        font-size: 13px;
+    }
+
+    .emp-btn {
+        border: 0;
+        border-radius: 10px;
+        padding: 12px 17px;
+        font-size: 12px;
+        font-weight: 800;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+    }
+
+        .emp-btn.primary {
+            background: #fd8b00;
+            color: #10233b;
+        }
+
+            .emp-btn.primary:hover {
+                background: #ffab3b;
+            }
+
+        .emp-btn.secondary {
+            background: #f1f5fa;
+            color: #52677f;
+            border: 1px solid #e2e8f0;
+        }
+
+        .emp-btn .material-symbols-outlined {
+            font-size: 19px;
+        }
+
+    .emp-stats {
+        display: grid;
+        grid-template-columns: repeat(4,minmax(0,1fr));
+        gap: 15px;
+        margin-bottom: 22px;
+    }
+
+    .emp-stat {
+        background: white;
+        border: 1px solid #e3eaf2;
+        border-radius: 16px;
+        padding: 21px;
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+    }
+
+        .emp-stat.featured {
+            background: linear-gradient(135deg,#0b1c30,#1b3655);
+            color: white;
+        }
+
+    .emp-stat-label {
+        font-size: 12px;
+        color: #8393a7;
+        font-weight: 700;
+        margin-bottom: 14px;
+    }
+
+    .emp-stat.featured .emp-stat-label {
+        color: #bbd0e7;
+    }
+
+    .emp-stat-number {
+        font-size: 32px;
+        font-weight: 800;
+        line-height: 1;
+    }
+
+    .emp-stat-icon {
+        width: 43px;
+        height: 43px;
+        display: grid;
+        place-items: center;
+        border-radius: 12px;
+        background: #edf3fa;
+        color: #38628c;
+    }
+
+    .emp-stat.featured .emp-stat-icon {
+        background: #354b66;
+        color: #ff9b20;
+    }
+
+    .emp-card {
+        background: #fff;
+        border: 1px solid #e3eaf2;
+        border-radius: 16px;
+        overflow: hidden;
+    }
+
+    .emp-card-head {
+        padding: 22px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+        .emp-card-head h2 {
+            font-size: 17px;
+            font-weight: 800;
+            margin: 0 0 5px;
+        }
+
+        .emp-card-head p {
+            color: #8999ad;
+            font-size: 12px;
+            margin: 0;
+        }
+
+    .emp-filters {
+        display: flex;
+        gap: 9px;
+        flex-wrap: wrap;
+    }
+
+    .emp-control {
+        padding: 11px 13px;
+        font-size: 12px;
+        color: #253d58;
+        border: 1px solid #e1e8f0;
+        background: white;
+        border-radius: 9px;
+        outline: none;
+    }
+
+        .emp-control:focus {
+            border-color: #fd8b00;
+            box-shadow: 0 0 0 3px rgba(253,139,0,.09);
+        }
+
+    .emp-search {
+        min-width: 230px;
+    }
+
+    .emp-table-wrap {
+        overflow-x: auto;
+    }
+
+    .emp-table {
+        width: 100%;
+        min-width: 850px;
+        border-collapse: collapse;
+    }
+
+        .emp-table th {
+            background: #f7f9fc;
+            padding: 16px 18px;
+            text-align: left;
+            color: #8192a6;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            white-space: nowrap;
+        }
+
+        .emp-table td {
+            padding: 16px 18px;
+            border-top: 1px solid #edf1f6;
+            font-size: 13px;
+            vertical-align: middle;
+            color: #40556e;
+        }
+
+        .emp-table tbody tr:hover {
+            background: #fafcff;
+        }
+
+    .emp-person {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+    }
+
+    .emp-avatar {
+        display: grid;
+        place-items: center;
+        width: 39px;
+        height: 39px;
+        border-radius: 11px;
+        background: #edf3fa;
+        color: #28517d;
+        font-weight: 800;
+    }
+
+    .emp-name {
+        font-weight: 800;
+        color: #10233b;
+    }
+
+    .emp-code {
+        color: #6d8198;
+        font-weight: 700;
+        font-size: 12px;
+    }
+
+    .emp-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        border-radius: 30px;
+        padding: 7px 11px;
+        font-size: 11px;
+        font-weight: 800;
+    }
+
+        .emp-badge.active {
+            background: #e7f8ef;
+            color: #16865a;
+        }
+
+        .emp-badge.passive {
+            background: #eef1f5;
+            color: #7d8999;
+        }
+
+        .emp-badge:before {
+            content: "";
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+
+    .emp-actions {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+    }
+
+        .emp-actions form {
+            margin: 0;
+        }
+
+    .emp-action {
+        width: 35px;
+        height: 35px;
+        display: grid;
+        place-items: center;
+        border-radius: 9px;
+        border: 1px solid #e3eaf2;
+        cursor: pointer;
+    }
+
+        .emp-action .material-symbols-outlined {
+            font-size: 18px;
+        }
+
+        .emp-action.detail {
+            background: #f2f6fa;
+            color: #315d88;
+        }
+
+        .emp-action.edit {
+            background: #fff5e8;
+            color: #de8100;
+        }
+
+        .emp-action.delete {
+            background: #fff0f1;
+            color: #d94b55;
+        }
+
+        .emp-action:hover {
+            filter: brightness(.96);
+            transform: translateY(-1px);
+        }
+
+    .emp-footer {
+        padding: 17px 22px;
+        border-top: 1px solid #e8edf4;
+        color: #8799ad;
+        font-size: 12px;
+        display: flex;
+        justify-content: space-between;
+    }
+
+    .emp-empty {
+        text-align: center;
+        padding: 40px !important;
+        color: #8b9bae !important;
+    }
+
+    .emp-alert {
+        padding: 14px 17px;
+        border-radius: 10px;
+        margin-bottom: 20px;
+        font-size: 13px;
+    }
+
+        .emp-alert.success {
+            background: #e8f8ef;
+            color: #16734c;
+        }
+
+        .emp-alert.error {
+            background: #fff0f1;
+            color: #ac303c;
+        }
+
+    .emp-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 2000;
+        background: rgba(9,24,43,.6);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 18px;
+    }
+
+        .emp-overlay.show {
+            display: flex;
+        }
+
+    .emp-modal {
+        width: 100%;
+        max-width: 530px;
+        max-height: 90vh;
+        overflow-y: auto;
+        background: #fff;
+        border-radius: 17px;
+        box-shadow: 0 22px 65px rgba(0,0,0,.22);
+    }
+
+    .emp-modal-head {
+        padding: 23px 25px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid #edf1f6;
+    }
+
+        .emp-modal-head h2 {
+            margin: 0 0 5px;
+            font-size: 19px;
+            font-weight: 800;
+        }
+
+        .emp-modal-head p {
+            margin: 0;
+            font-size: 12px;
+            color: #8596aa;
+        }
+
+    .emp-close {
+        width: 34px;
+        height: 34px;
+        border: 0;
+        border-radius: 9px;
+        background: #f1f4f8;
+        color: #536981;
+        cursor: pointer;
+    }
+
+    .emp-modal-body {
+        padding: 23px 25px;
+    }
+
+    .emp-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+    }
+
+    .emp-field {
+        margin-bottom: 16px;
+    }
+
+        .emp-field label {
+            display: block;
+            font-size: 12px;
+            font-weight: 800;
+            color: #344e69;
+            margin-bottom: 8px;
+        }
+
+        .emp-field input, .emp-field select {
+            width: 100%;
+            padding: 12px;
+            border-radius: 9px;
+            border: 1px solid #e0e7f0;
+            background: white;
+            font-size: 13px;
+        }
+
+            .emp-field input:focus, .emp-field select:focus {
+                outline: none;
+                border-color: #fd8b00;
+            }
+
+    .emp-detail-value {
+        background: #f7f9fc;
+        padding: 12px;
+        border-radius: 9px;
+        font-size: 13px;
+        color: #203c58;
+        overflow-wrap: anywhere;
+    }
+
+    .emp-modal-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 9px;
+        margin-top: 14px;
+    }
+
+    .emp-check {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        font-size: 13px;
+        font-weight: 700;
+        color: #344e69;
+    }
+
+        .emp-check input {
+            width: 17px;
+            height: 17px;
+        }
+
+    @@media(max-width:1100px) {
+        .emp-stats {
+            grid-template-columns: repeat(2,minmax(0,1fr));
+        }
+    }
+
+    @@media(max-width:650px) {
+        .emp-stats {
+            grid-template-columns: 1fr 1fr;
+            gap: 9px;
+        }
+
+        .emp-stat {
+            padding: 14px;
+        }
+
+        .emp-stat-number {
+            font-size: 25px;
+        }
+
+        .emp-stat-icon {
+            display: none;
+        }
+
+        .emp-filters, .emp-search, .emp-filters select {
+            width: 100%;
+        }
+
+        .emp-grid {
+            grid-template-columns: 1fr;
+            gap: 0;
+        }
+
+        .emp-modal-head, .emp-modal-body {
+            padding: 18px;
+        }
+
+        .emp-head h1 {
+            font-size: 25px;
+        }
+    }
+</style>
+
+<div class="emp-page">
+
+    <div class="emp-head">
+        <div>
+            <div class="emp-eyebrow">CARGOTRACK / PERSONEL OPERASYONLARI</div>
+            <h1>Personel Yönetimi</h1>
+            <p class="emp-sub">
+                Çalışanları, şube atamalarını ve personel durumlarını yönetin.
+            </p>
+        </div>
+
+        <button type="button" class="emp-btn primary" id="empNewButton">
+            <span class="material-symbols-outlined">person_add</span>
+            Yeni Personel
+        </button>
+    </div>
 
     @if (TempData["Success"] != null)
     {
-        <div class="alert alert-success">
-            @TempData["Success"]
-        </div>
+        <div class="emp-alert success" role="status">@TempData["Success"]</div>
     }
 
     @if (TempData["Error"] != null)
     {
-        <div class="alert alert-danger">
-            @TempData["Error"]
-        </div>
+        <div class="emp-alert error" role="alert">@TempData["Error"]</div>
     }
 
-    <h4>Yeni Çalışan</h4>
-
-    <form asp-action="Create" method="post">
-        @Html.AntiForgeryToken()
-
-        <div class="mb-3">
-            <label>Çalışan Kodu</label>
-            <input name="EmployeeCode"
-                   class="form-control"
-                   required />
+    <div class="emp-stats">
+        <div class="emp-stat featured">
+            <div>
+                <div class="emp-stat-label">Toplam Personel</div>
+                <div class="emp-stat-number">@total</div>
+            </div>
+            <div class="emp-stat-icon">
+                <span class="material-symbols-outlined">groups</span>
+            </div>
         </div>
 
-        <div class="mb-3">
-            <label>Ad Soyad</label>
-            <input name="FullName"
-                   class="form-control"
-                   required />
+        <div class="emp-stat">
+            <div>
+                <div class="emp-stat-label">Aktif Personel</div>
+                <div class="emp-stat-number">@active</div>
+            </div>
+            <div class="emp-stat-icon">
+                <span class="material-symbols-outlined">verified_user</span>
+            </div>
         </div>
 
-        <div class="mb-3">
-            <label>Telefon</label>
-            <input name="PhoneNumber"
-                   class="form-control"
-                   required />
+        <div class="emp-stat">
+            <div>
+                <div class="emp-stat-label">Pasif Personel</div>
+                <div class="emp-stat-number">@passive</div>
+            </div>
+            <div class="emp-stat-icon">
+                <span class="material-symbols-outlined">person_off</span>
+            </div>
         </div>
 
-        <div class="mb-3">
-            <label>Şube</label>
-            <select name="BranchId"
-                    class="form-select"
-                    required>
-                <option value="">Şube seçiniz</option>
+        <div class="emp-stat">
+            <div>
+                <div class="emp-stat-label">Personeli Olan Şube</div>
+                <div class="emp-stat-number">@branchCount</div>
+            </div>
+            <div class="emp-stat-icon">
+                <span class="material-symbols-outlined">account_tree</span>
+            </div>
+        </div>
+    </div>
 
-                @foreach (var branch in branches)
-                {
-                    <option value="@branch.Id">
-                        @branch.BranchName
-                    </option>
-                }
-            </select>
+    <div class="emp-card">
+        <div class="emp-card-head">
+            <div>
+                <h2>Personel Listesi</h2>
+                <p>Personel kayıtlarını görüntüleyin ve yönetin.</p>
+            </div>
+
+            <div class="emp-filters">
+                <input type="search"
+                       class="emp-control emp-search"
+                       id="empSearch"
+                       placeholder="Ad, kod veya telefon ara..." />
+
+                <select class="emp-control" id="empBranchFilter">
+                    <option value="">Tüm Şubeler</option>
+                    @foreach (var branch in branches)
+                    {
+                        <option value="@branch.Id">@branch.BranchName</option>
+                    }
+                </select>
+
+                <select class="emp-control" id="empStatusFilter">
+                    <option value="">Tüm Durumlar</option>
+                    <option value="active">Aktif</option>
+                    <option value="passive">Pasif</option>
+                </select>
+            </div>
         </div>
 
-        <button type="submit" class="btn btn-primary">
-            Çalışan Ekle
-        </button>
-    </form>
+        <div class="emp-table-wrap">
+            <table class="emp-table">
+                <thead>
+                    <tr>
+                        <th>PERSONEL</th>
+                        <th>PERSONEL KODU</th>
+                        <th>TELEFON</th>
+                        <th>ŞUBE</th>
+                        <th>DURUM</th>
+                        <th>İŞLEMLER</th>
+                    </tr>
+                </thead>
 
-    <hr />
+                <tbody>
+                    @foreach (var employee in employees)
+                    {
+                        var initial = string.IsNullOrWhiteSpace(employee.FullName)
+                            ? "?"
+                            : employee.FullName.Substring(0, 1).ToUpperInvariant();
 
-    <h4>Kayıtlı Çalışanlar</h4>
+                        <tr class="emp-row"
+                            data-branch="@employee.BranchId"
+                            data-status="@(employee.IsActive ? "active" : "passive")">
 
-    <table class="table">
-        <thead>
-            <tr>
-                <th>Kod</th>
-                <th>Ad Soyad</th>
-                <th>Şube</th>
-            </tr>
-        </thead>
+                            <td>
+                                <div class="emp-person">
+                                    <div class="emp-avatar">@initial</div>
+                                    <span class="emp-name">@employee.FullName</span>
+                                </div>
+                            </td>
 
-        <tbody>
-            @foreach (var employee in Model)
-            {
-                <tr>
-                    <td>@employee.EmployeeCode</td>
-                    <td>@employee.FullName</td>
-                    <td>@employee.BranchName</td>
-                </tr>
-            }
-        </tbody>
-    </table>
+                            <td>
+                                <span class="emp-code">@employee.EmployeeCode</span>
+                            </td>
 
+                            <td>@employee.PhoneNumber</td>
+
+                            <td>@employee.BranchName</td>
+
+                            <td>
+                                @if (employee.IsActive)
+                                {
+                                    <span class="emp-badge active">Aktif</span>
+                                }
+                                else
+                                {
+                                    <span class="emp-badge passive">Pasif</span>
+                                }
+                            </td>
+
+                            <td>
+                                <div class="emp-actions">
+                                    <button type="button"
+                                            class="emp-action detail"
+                                            title="Detay"
+                                            aria-label="Personel detayları"
+                                            data-id="@employee.Id"
+                                            onclick="empShowDetails(this.dataset.id)">
+                                        <span class="material-symbols-outlined">visibility</span>
+                                    </button>
+
+                                    <button type="button"
+                                            class="emp-action edit"
+                                            title="Düzenle"
+                                            aria-label="Personeli düzenle"
+                                            data-id="@employee.Id"
+                                            onclick="empEdit(this.dataset.id)">
+                                        <span class="material-symbols-outlined">edit</span>
+                                    </button>
+
+                                    <form asp-controller="AdminEmployees"
+                                          asp-action="Delete"
+                                          method="post"
+                                          onsubmit="return confirm('Bu personeli silmek istediğinize emin misiniz?');">
+
+                                        @Html.AntiForgeryToken()
+
+                                        <input type="hidden"
+                                               name="id"
+                                               value="@employee.Id" />
+
+                                        <button type="submit"
+                                                class="emp-action delete"
+                                                title="Sil"
+                                                aria-label="Personeli sil">
+                                            <span class="material-symbols-outlined">delete</span>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+
+                    @if (total == 0)
+                    {
+                        <tr>
+                            <td colspan="6" class="emp-empty">
+                                Henüz kayıtlı personel bulunmuyor.
+                            </td>
+                        </tr>
+                    }
+
+                    <tr id="empNoResults" hidden>
+                        <td colspan="6" class="emp-empty">
+                            Aramanızla eşleşen personel bulunamadı.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="emp-footer">
+            <span id="empCount">@total / @total personel gösteriliyor</span>
+            <span>CargoTrack · Personel Yönetimi</span>
+        </div>
+    </div>
 </div>
+
+<!-- EKLEME VE DÜZENLEME PENCERESİ -->
+<div class="emp-overlay"
+     id="empFormModal"
+     role="dialog"
+     aria-modal="true"
+     aria-hidden="true"
+     aria-labelledby="empModalTitle">
+
+    <div class="emp-modal">
+        <div class="emp-modal-head">
+            <div>
+                <h2 id="empModalTitle">Yeni Personel</h2>
+                <p>Personel bilgilerini giriniz.</p>
+            </div>
+
+            <button type="button" class="emp-close"
+                    id="empCloseForm" aria-label="Kapat">
+                <span class="material-symbols-outlined">close</span>
+            </button>
+        </div>
+
+        <form id="empForm"
+              asp-controller="AdminEmployees"
+              asp-action="Create"
+              method="post">
+
+            @Html.AntiForgeryToken()
+
+            <input type="hidden" name="Id" id="empId" />
+
+            <div class="emp-modal-body">
+                <div class="emp-grid">
+                    <div class="emp-field">
+                        <label for="empCode">Personel Kodu *</label>
+                        <input id="empCode"
+                               name="EmployeeCode"
+                               maxlength="40"
+                               required />
+                    </div>
+
+                    <div class="emp-field">
+                        <label for="empFullName">Ad Soyad *</label>
+                        <input id="empFullName"
+                               name="FullName"
+                               maxlength="150"
+                               required />
+                    </div>
+                </div>
+
+                <div class="emp-grid">
+                    <div class="emp-field">
+                        <label for="empPhone">Telefon *</label>
+                        <input id="empPhone"
+                               name="PhoneNumber"
+                               type="tel"
+                               required />
+                    </div>
+
+                    <div class="emp-field">
+                        <label for="empBranchId">Şube *</label>
+                        <select id="empBranchId" name="BranchId" required>
+                            <option value="">Şube seçiniz</option>
+                            @foreach (var branch in branches)
+                            {
+                                <option value="@branch.Id">
+                                    @branch.BranchName
+                                </option>
+                            }
+                        </select>
+                    </div>
+                </div>
+
+                <div class="emp-field" id="empActiveArea" hidden>
+                    <label class="emp-check">
+                        <input type="checkbox"
+                               id="empIsActive"
+                               name="IsActive"
+                               value="true" />
+                        Personel aktif
+                    </label>
+                </div>
+
+                <div class="emp-modal-actions">
+                    <button type="button"
+                            class="emp-btn secondary"
+                            id="empCancelForm">
+                        Vazgeç
+                    </button>
+
+                    <button type="submit" class="emp-btn primary">
+                        <span class="material-symbols-outlined">check</span>
+                        <span id="empSubmitText">Personeli Kaydet</span>
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- DETAY PENCERESİ -->
+<div class="emp-overlay"
+     id="empDetailModal"
+     role="dialog"
+     aria-modal="true"
+     aria-hidden="true"
+     aria-labelledby="empDetailTitle">
+
+    <div class="emp-modal">
+        <div class="emp-modal-head">
+            <div>
+                <h2 id="empDetailTitle">Personel Detayları</h2>
+                <p>Kayıtlı personel bilgileri</p>
+            </div>
+
+            <button type="button"
+                    class="emp-close"
+                    id="empCloseDetail"
+                    aria-label="Kapat">
+                <span class="material-symbols-outlined">close</span>
+            </button>
+        </div>
+
+        <div class="emp-modal-body">
+            <div class="emp-grid">
+                <div class="emp-field">
+                    <label>Personel Kodu</label>
+                    <div class="emp-detail-value" id="detailCode">-</div>
+                </div>
+
+                <div class="emp-field">
+                    <label>Ad Soyad</label>
+                    <div class="emp-detail-value" id="detailName">-</div>
+                </div>
+
+                <div class="emp-field">
+                    <label>Telefon</label>
+                    <div class="emp-detail-value" id="detailPhone">-</div>
+                </div>
+
+                <div class="emp-field">
+                    <label>Bağlı Şube</label>
+                    <div class="emp-detail-value" id="detailBranch">-</div>
+                </div>
+            </div>
+
+            <div class="emp-field">
+                <label>Durum</label>
+                <div class="emp-detail-value" id="detailStatus">-</div>
+            </div>
+
+            <div class="emp-modal-actions">
+                <button type="button"
+                        class="emp-btn secondary"
+                        id="empCancelDetail">
+                    Kapat
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function() {
+        const formModal = document.getElementById("empFormModal");
+        const detailModal = document.getElementById("empDetailModal");
+        const form = document.getElementById("empForm");
+        const search = document.getElementById("empSearch");
+        const branchFilter = document.getElementById("empBranchFilter");
+        const statusFilter = document.getElementById("empStatusFilter");
+        const rows = Array.from(document.querySelectorAll(".emp-row"));
+        const noResults = document.getElementById("empNoResults");
+        const count = document.getElementById("empCount");
+
+        const createUrl = '@Url.Action("Create", "AdminEmployees")';
+        const editUrl = '@Url.Action("Edit", "AdminEmployees")';
+        const detailsUrl = '@Url.Action("Details", "AdminEmployees")';
+
+        let lastFocus = null;
+
+        function openModal(modal) {
+            lastFocus = document.activeElement;
+            modal.classList.add("show");
+            modal.setAttribute("aria-hidden", "false");
+            document.body.style.overflow = "hidden";
+            modal.querySelector("button").focus();
+        }
+
+        function closeModal(modal) {
+            modal.classList.remove("show");
+            modal.setAttribute("aria-hidden", "true");
+            document.body.style.overflow = "";
+            lastFocus?.focus();
+        }
+
+        function resetForm() {
+            form.reset();
+            form.action = createUrl;
+
+            document.getElementById("empId").value = "";
+            document.getElementById("empModalTitle").textContent =
+                "Yeni Personel";
+
+            document.getElementById("empSubmitText").textContent =
+                "Personeli Kaydet";
+
+            document.getElementById("empActiveArea").hidden = true;
+            document.getElementById("empIsActive").checked = true;
+        }
+
+        document.getElementById("empNewButton")
+            .addEventListener("click", function() {
+                resetForm();
+                openModal(formModal);
+            });
+
+        document.getElementById("empCloseForm")
+            .addEventListener("click", () => closeModal(formModal));
+
+        document.getElementById("empCancelForm")
+            .addEventListener("click", () => closeModal(formModal));
+
+        document.getElementById("empCloseDetail")
+            .addEventListener("click", () => closeModal(detailModal));
+
+        document.getElementById("empCancelDetail")
+            .addEventListener("click", () => closeModal(detailModal));
+
+        [formModal, detailModal].forEach(modal => {
+            modal.addEventListener("click", function(e) {
+                if (e.target === modal) closeModal(modal);
+            });
+        });
+
+        document.addEventListener("keydown", function(e) {
+            if (e.key !== "Escape") return;
+
+            if (formModal.classList.contains("show"))
+                closeModal(formModal);
+
+            if (detailModal.classList.contains("show"))
+                closeModal(detailModal);
+        });
+
+        async function getEmployee(id) {
+            const response = await fetch(
+                detailsUrl + "?id=" + encodeURIComponent(id),
+                {
+                    headers: { "Accept": "application/json" }
+                }
+            );
+
+            if (!response.ok)
+                throw new Error("Personel bilgileri alınamadı.");
+
+            return await response.json();
+        }
+
+        window.empEdit = async function(id) {
+            try {
+                const employee = await getEmployee(id);
+
+                resetForm();
+                form.action = editUrl;
+
+                document.getElementById("empId").value =
+                    employee.id;
+
+                document.getElementById("empCode").value =
+                    employee.employeeCode || "";
+
+                document.getElementById("empFullName").value =
+                    employee.fullName || "";
+
+                document.getElementById("empPhone").value =
+                    employee.phoneNumber || "";
+
+                document.getElementById("empBranchId").value =
+                    employee.branchId || "";
+
+                document.getElementById("empIsActive").checked =
+                    employee.isActive;
+
+                document.getElementById("empActiveArea").hidden = false;
+                document.getElementById("empModalTitle").textContent =
+                    "Personeli Düzenle";
+
+                document.getElementById("empSubmitText").textContent =
+                    "Değişiklikleri Kaydet";
+
+                openModal(formModal);
+            } catch (error) {
+                alert(error.message);
+            }
+        };
+
+        window.empShowDetails = async function(id) {
+            try {
+                const employee = await getEmployee(id);
+
+                document.getElementById("detailCode").textContent =
+                    employee.employeeCode || "-";
+
+                document.getElementById("detailName").textContent =
+                    employee.fullName || "-";
+
+                document.getElementById("detailPhone").textContent =
+                    employee.phoneNumber || "-";
+
+                document.getElementById("detailBranch").textContent =
+                    employee.branchName || "-";
+
+                document.getElementById("detailStatus").textContent =
+                    employee.isActive ? "Aktif" : "Pasif";
+
+                openModal(detailModal);
+            } catch (error) {
+                alert(error.message);
+            }
+        };
+
+        function filterEmployees() {
+            const query = search.value.trim().toLocaleLowerCase("tr-TR");
+            const branch = branchFilter.value;
+            const status = statusFilter.value;
+
+            let visible = 0;
+
+            rows.forEach(row => {
+                const text = row.textContent.toLocaleLowerCase("tr-TR");
+
+                const matchesSearch = text.includes(query);
+                const matchesBranch =
+                    !branch || row.dataset.branch === branch;
+
+                const matchesStatus =
+                    !status || row.dataset.status === status;
+
+                const show =
+                    matchesSearch && matchesBranch && matchesStatus;
+
+                row.hidden = !show;
+                row.style.display = show ? "" : "none";
+
+                if (show) visible++;
+            });
+
+            noResults.hidden = rows.length === 0 || visible !== 0;
+
+            count.textContent =
+                visible + " / " + rows.length +
+                " personel gösteriliyor";
+        }
+
+        search.addEventListener("input", filterEmployees);
+        branchFilter.addEventListener("change", filterEmployees);
+        statusFilter.addEventListener("change", filterEmployees);
+    })();
+</script>

@@ -10,12 +10,16 @@ namespace CargoTrack.Business.Concrete;
 public class TransferCenterService : ITransferCenterService
 {
     private readonly IRepository<TransferCenter> _repository;
+    private readonly ITransferCenterUsageRepository _usageRepository;
 
     public TransferCenterService(
-        IRepository<TransferCenter> repository)
+        IRepository<TransferCenter> repository,
+        ITransferCenterUsageRepository usageRepository)
     {
         _repository = repository;
+        _usageRepository = usageRepository;
     }
+
 
     // Bütün transfer merkezlerini getir
     public async Task<List<TransferCenterDto>> GetAllAsync()
@@ -95,6 +99,7 @@ public class TransferCenterService : ITransferCenterService
     }
 
     // Transfer merkezini soft delete ile sil
+
     public async Task<bool> DeleteAsync(Guid id)
     {
         var center = await _repository.GetByIdAsync(id);
@@ -102,13 +107,26 @@ public class TransferCenterService : ITransferCenterService
         if (center == null)
             return false;
 
+        bool hasMovements =
+            await _usageRepository.HasMovementsAsync(id);
+
+        if (hasMovements)
+        {
+            throw new InvalidOperationException(
+                "Bu transfer merkezine bağlı kargo hareketleri var. " +
+                "Geçmiş kayıtları korumak için merkez silinemez. " +
+                "Gerekirse merkezi pasife alın.");
+        }
+
         center.IsActive = false;
         center.UpdatedDate = DateTime.UtcNow;
 
+        // GenericRepository.Delete -> IsDeleted = true
         _repository.Delete(center);
 
         await _repository.SaveChangesAsync();
 
         return true;
     }
+
 }

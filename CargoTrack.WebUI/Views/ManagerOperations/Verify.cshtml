@@ -1,0 +1,487 @@
+﻿@using CargoTrack.DTO.EmployeeDtos
+@model CargoTrack.DTO.CargoDtos.ChangeCargoStatusDto
+
+@{
+    Layout = "~/Views/Shared/_PanelLayout.cshtml";
+    ViewData["Title"] = "Teslimat Doğrulama";
+
+    var employees = ViewBag.Employees as List<EmployeeDto>
+        ?? new List<EmployeeDto>();
+
+    var trackingNumber = ViewBag.TrackingNumber?.ToString()
+        ?? "-";
+
+    var branchName = ViewBag.BranchName?.ToString()
+        ?? "Varış Şubesi";
+}
+
+<style>
+    .mv-page {
+        max-width: 1050px;
+        margin: 12px auto 40px;
+        color: #10233b;
+    }
+
+    .mv-back {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: #718ca5;
+        font-size: 12px;
+        font-weight: 800;
+        text-decoration: none;
+        margin-bottom: 22px;
+    }
+
+        .mv-back:hover {
+            color: #f18b00;
+        }
+
+        .mv-back .material-symbols-outlined {
+            font-size: 18px;
+        }
+
+    .mv-heading {
+        margin-bottom: 25px;
+    }
+
+    .mv-eyebrow {
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 1.3px;
+        color: #f18b00;
+        margin-bottom: 9px;
+    }
+
+    .mv-heading h1 {
+        font-size: 28px;
+        font-weight: 800;
+        margin: 0 0 7px;
+    }
+
+    .mv-heading p {
+        font-size: 13px;
+        color: #8b9fb5;
+        margin: 0;
+    }
+
+    .mv-grid {
+        display: grid;
+        grid-template-columns: minmax(0,1.5fr) minmax(275px,1fr);
+        gap: 22px;
+        align-items: start;
+    }
+
+    .mv-card {
+        background: white;
+        border: 1px solid #e1e8f1;
+        border-radius: 17px;
+        overflow: hidden;
+    }
+
+    .mv-card-head {
+        padding: 23px;
+        border-bottom: 1px solid #edf1f6;
+    }
+
+        .mv-card-head h2 {
+            margin: 0 0 6px;
+            font-size: 17px;
+            font-weight: 800;
+        }
+
+        .mv-card-head p {
+            margin: 0;
+            color: #8c9eb0;
+            font-size: 12px;
+        }
+
+    .mv-card-body {
+        padding: 23px;
+    }
+
+    .mv-field {
+        margin-bottom: 21px;
+    }
+
+        .mv-field label {
+            display: block;
+            margin-bottom: 9px;
+            color: #34516c;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+    .mv-input {
+        width: 100%;
+        min-height: 47px;
+        border: 1px solid #dfe7f1;
+        border-radius: 10px;
+        background: #fafcff;
+        padding: 12px 14px;
+        color: #1a3b5d;
+        outline: none;
+        font-size: 13px;
+    }
+
+        .mv-input:focus {
+            border-color: #f18b00;
+            box-shadow: 0 0 0 3px #f18b0015;
+        }
+
+    .mv-code {
+        font-size: 24px;
+        font-weight: 800;
+        letter-spacing: 9px;
+        text-align: center;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .mv-hint {
+        font-size: 11px;
+        color: #91a2b4;
+        margin-top: 8px;
+        line-height: 1.7;
+    }
+
+    .mv-tracking {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        padding: 17px;
+        background: #f1f6fb;
+        border: 1px solid #e2eaf3;
+        border-radius: 12px;
+        margin-bottom: 24px;
+    }
+
+    .mv-tracking-icon {
+        width: 42px;
+        height: 42px;
+        display: grid;
+        place-items: center;
+        background: #fff0d9;
+        color: #ee8900;
+        border-radius: 10px;
+    }
+
+    .mv-tracking small {
+        display: block;
+        color: #91a2b5;
+        font-size: 11px;
+        margin-bottom: 5px;
+    }
+
+    .mv-tracking strong {
+        color: #153a5d;
+        font-size: 16px;
+    }
+
+    .mv-submit {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        width: 100%;
+        min-height: 49px;
+        border: none;
+        border-radius: 10px;
+        background: #f18b00;
+        color: #fff;
+        font-size: 13px;
+        font-weight: 800;
+        cursor: pointer;
+    }
+
+        .mv-submit:hover {
+            background: #d98100;
+        }
+
+        .mv-submit .material-symbols-outlined {
+            font-size: 20px;
+        }
+
+    .mv-info-header {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        margin-bottom: 18px;
+    }
+
+    .mv-info-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 11px;
+        display: grid;
+        place-items: center;
+        color: #0f9a65;
+        background: #e6f8ef;
+    }
+
+    .mv-info-header h3 {
+        font-size: 15px;
+        font-weight: 800;
+        margin: 0;
+    }
+
+    .mv-info-text {
+        color: #7289a2;
+        font-size: 12px;
+        line-height: 1.9;
+    }
+
+    .mv-step {
+        display: flex;
+        gap: 11px;
+        margin: 20px 0;
+        align-items: flex-start;
+    }
+
+    .mv-step-number {
+        width: 27px;
+        height: 27px;
+        flex-shrink: 0;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        color: #e18a08;
+        background: #fff0da;
+        font-size: 12px;
+        font-weight: 800;
+    }
+
+    .mv-step-text {
+        font-size: 12px;
+        color: #526e89;
+        line-height: 1.8;
+    }
+
+    .mv-warning {
+        padding: 15px;
+        border: 1px solid #ffe5bc;
+        background: #fff7eb;
+        color: #96650d;
+        border-radius: 11px;
+        font-size: 11px;
+        line-height: 1.8;
+        margin-top: 20px;
+    }
+
+    @@media(max-width:800px) {
+        .mv-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .mv-heading h1 {
+            font-size: 24px;
+        }
+    }
+</style>
+
+<div class="mv-page">
+
+    <a asp-controller="ManagerOperations"
+       asp-action="Verification"
+       class="mv-back">
+        <span class="material-symbols-outlined">
+            arrow_back
+        </span>
+        Teslimat Listesine Dön
+    </a>
+
+    <div class="mv-heading">
+        <div class="mv-eyebrow">
+            CARGOTRACK / TESLİMAT OPERASYONLARI
+        </div>
+
+        <h1>Teslimat Doğrulama</h1>
+
+        <p>
+            Alıcı doğrulama kodunu girerek teslimat işlemini tamamlayın.
+        </p>
+    </div>
+
+    <div class="mv-grid">
+
+        <!-- TESLİMAT FORMU -->
+        <div class="mv-card">
+            <div class="mv-card-head">
+                <h2>Teslimat Bilgileri</h2>
+                <p>
+                    Doğrulama için aşağıdaki alanları doldurun.
+                </p>
+            </div>
+
+            <div class="mv-card-body">
+
+                <div class="mv-tracking">
+                    <div class="mv-tracking-icon">
+                        <span class="material-symbols-outlined">
+                            package_2
+                        </span>
+                    </div>
+
+                    <div>
+                        <small>TAKİP NUMARASI</small>
+                        <strong>@trackingNumber</strong>
+                    </div>
+                </div>
+
+                <form asp-controller="ManagerOperations"
+                      asp-action="Verify"
+                      method="post">
+
+                    @Html.AntiForgeryToken()
+
+                    <input asp-for="CargoId" type="hidden" />
+
+                    <input asp-for="NewStatus"
+                           type="hidden" />
+
+                    <div asp-validation-summary="All"
+                         class="text-danger mb-3"></div>
+
+                    <div class="mv-field">
+                        <label asp-for="VerificationCode">
+                            6 Haneli Teslimat Kodu
+                        </label>
+
+                        <input asp-for="VerificationCode"
+                               type="text"
+                               class="mv-input mv-code"
+                               maxlength="6"
+                               minlength="6"
+                               pattern="[0-9]{6}"
+                               inputmode="numeric"
+                               autocomplete="one-time-code"
+                               placeholder="••••••"
+                               required />
+
+                        <div class="mv-hint">
+                            Alıcının kendisine iletilen güncel
+                            altı haneli kodu girin.
+                        </div>
+                    </div>
+
+                    <div class="mv-field">
+                        <label asp-for="ReceivedName">
+                            Teslim Alan Kişinin Adı Soyadı
+                        </label>
+
+                        <input asp-for="ReceivedName"
+                               class="mv-input"
+                               placeholder="Örn. Ahmet Yılmaz"
+                               maxlength="150"
+                               required />
+                    </div>
+
+                    <div class="mv-field">
+                        <label asp-for="EmployeeId">
+                            Teslimatı Gerçekleştiren Personel
+                        </label>
+
+                        <select asp-for="EmployeeId"
+                                class="mv-input"
+                                required>
+                            <option value="">
+                                Personel seçiniz
+                            </option>
+
+                            @foreach (var employee in employees)
+                            {
+                                <option value="@employee.Id">
+                                    @employee.FullName
+                                    (@employee.EmployeeCode)
+                                </option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="mv-field">
+                        <label asp-for="Description">
+                            İşlem Açıklaması
+                        </label>
+
+                        <textarea asp-for="Description"
+                                  class="mv-input"
+                                  rows="3"
+                                  placeholder="Teslimatla ilgili açıklama..."
+                                  required></textarea>
+                    </div>
+
+                    <button type="submit" class="mv-submit">
+                        <span class="material-symbols-outlined">
+                            verified
+                        </span>
+                        Teslimatı Doğrula ve Tamamla
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- BİLGİ PANELİ -->
+        <div class="mv-card">
+            <div class="mv-card-head">
+                <h2>Doğrulama Rehberi</h2>
+                <p>@branchName</p>
+            </div>
+
+            <div class="mv-card-body">
+                <div class="mv-info-header">
+                    <div class="mv-info-icon">
+                        <span class="material-symbols-outlined">
+                            shield_lock
+                        </span>
+                    </div>
+
+                    <h3>Güvenli Teslimat</h3>
+                </div>
+
+                <div class="mv-info-text">
+                    Teslimat işlemi, alıcıya iletilen
+                    doğrulama koduyla tamamlanır.
+                </div>
+
+                <div class="mv-step">
+                    <div class="mv-step-number">1</div>
+                    <div class="mv-step-text">
+                        Alıcıdan güncel altı haneli
+                        teslimat kodunu isteyin.
+                    </div>
+                </div>
+
+                <div class="mv-step">
+                    <div class="mv-step-number">2</div>
+                    <div class="mv-step-text">
+                        Kargoyu teslim alan kişinin
+                        adını ve soyadını kaydedin.
+                    </div>
+                </div>
+
+                <div class="mv-step">
+                    <div class="mv-step-number">3</div>
+                    <div class="mv-step-text">
+                        Teslimatı gerçekleştiren
+                        şube personelini seçin.
+                    </div>
+                </div>
+
+                <div class="mv-step">
+                    <div class="mv-step-number">4</div>
+                    <div class="mv-step-text">
+                        Doğrulama başarılıysa kargo
+                        Teslim Edildi durumuna geçirilir.
+                    </div>
+                </div>
+
+                <div class="mv-warning">
+                    <strong>Güvenlik Notu:</strong>
+                    Teslimat kodu, personele veya
+                    yöneticiye otomatik olarak gösterilmez.
+                    Gerçek kullanımda kodun alıcıya güvenli
+                    bildirim kanalıyla iletilmesi gerekir.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

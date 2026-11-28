@@ -1,148 +1,387 @@
-﻿@model CargoTrack.DTO.CargoDtos.UserCargoDetailDto
+﻿@using CargoTrack.Entity.Enums
+@model CargoTrack.DTO.CargoDtos.UserCargoDetailDto
 
 @{
-    ViewData["Title"] = "Kargo Detayım";
+    Layout = "~/Views/Shared/_PanelLayout.cshtml";
+    ViewData["Title"] = "Kargo Detayı";
+
+    string StatusName(CargoStatus status) => status switch
+    {
+        CargoStatus.Created => "Oluşturuldu",
+        CargoStatus.AtOriginBranch => "Çıkış Şubesinde",
+        CargoStatus.AtTransferCenter => "Transfer Merkezinde",
+        CargoStatus.AtDestinationBranch => "Varış Şubesinde",
+        CargoStatus.OutForDelivery => "Dağıtımda",
+        CargoStatus.Delivered => "Teslim Edildi",
+        CargoStatus.DeliveryFailed => "Teslim Edilemedi",
+        CargoStatus.ReturnInProgress => "İade Sürecinde",
+        CargoStatus.ReturnedToSender => "İade Edildi",
+        _ => status.ToString()
+    };
+
+    string StatusClass(CargoStatus status) => status switch
+    {
+        CargoStatus.Delivered => "done",
+        CargoStatus.OutForDelivery => "warning",
+        CargoStatus.DeliveryFailed => "danger",
+        CargoStatus.ReturnInProgress => "danger",
+        CargoStatus.ReturnedToSender => "muted",
+        _ => ""
+    };
+
+    var movementList = Model.Movements
+        .OrderByDescending(x => x.MovementDate)
+        .ToList();
+
+    var qrImageUrl = Url.Action(
+        "Image", "CargoQr",
+        new { trackingNumber = Model.TrackingNumber });
+
+    var trackingUrl = Url.Action(
+        "Result", "CargoQr",
+        new { trackingNumber = Model.TrackingNumber });
 }
 
-<div class="container py-4">
+@await Html.PartialAsync("~/Views/Shared/_UserStyles.cshtml")
 
-    <h2>Kargo Detayım</h2>
+<div class="uc-page">
 
-    <!-- KARGO BİLGİLERİ -->
-    <div class="card mb-4">
-        <div class="card-body">
+    <div class="uc-heading">
+        <div>
+            <div class="uc-eyebrow">
+                CARGOTRACK / KARGO TAKİP
+            </div>
 
-            <h4>@Model.TrackingNumber</h4>
-
-            <p>
-                <strong>Durum:</strong>
-                @Model.Status
-            </p>
+            <h1>Kargo Detayı</h1>
 
             <p>
-                <strong>Çıkış Şubesi:</strong>
-                @Model.OriginBranchName
+                Gönderinizin bilgilerini ve yolculuk geçmişini görüntüleyin.
             </p>
-
-            <p>
-                <strong>Varış Şubesi:</strong>
-                @Model.DestinationBranchName
-            </p>
-
-            <p>
-                <strong>Gönderi Tarihi:</strong>
-                @(Model.CreatedDate.ToLocalTime().ToString("dd.MM.yyyy"))
-            </p>
-
-            <p>
-                <strong>Tahmini Teslimat:</strong>
-                @(Model.EstimatedDeliveryDate.ToLocalTime().ToString("dd.MM.yyyy"))
-            </p>
-
-            @if (Model.DeliveredAt.HasValue)
-            {
-                <p>
-                    <strong>Teslim Edildi:</strong>
-                    @(Model.DeliveredAt.Value.ToLocalTime().ToString("dd.MM.yyyy HH:mm"))
-                </p>
-            }
-
         </div>
-    </div>
-
-    <!-- KARGO HAREKET GEÇMİŞİ -->
-    <h3>Kargo Hareketleri</h3>
-
-    @if (Model.Movements == null || !Model.Movements.Any())
-    {
-        <div class="alert alert-info">
-            Henüz hareket kaydı bulunmuyor.
-        </div>
-    }
-    else
-    {
-        <div class="table-responsive">
-            <table class="table table-bordered">
-                <thead>
-                    <tr>
-                        <th>Durum</th>
-                        <th>Tarih</th>
-                        <th>Açıklama</th>
-                    </tr>
-                </thead>
-
-                <tbody>
-                    @foreach (var movement in Model.Movements)
-                    {
-                        <tr>
-                            <td>
-                                @movement.Status
-                            </td>
-
-                            <td>
-                                @(movement.MovementDate.ToLocalTime().ToString("dd.MM.yyyy HH:mm"))
-                            </td>
-
-                            <td>
-                                @movement.Description
-                            </td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-        </div>
-    }
-
-    <!-- QR KOD BÖLÜMÜ -->
-    <div style="margin-top:30px;
-        padding:25px;
-        background:white;
-        border:1px solid #ddd;
-        border-radius:10px;
-        text-align:center;">
-
-        <h3>QR Kod ile Kargo Takibi</h3>
-
-        <p>
-            Takip Numarası:
-            <strong>@Model.TrackingNumber</strong>
-        </p>
-
-        <img src="@Url.Action(
-                    "Image",
-                    "CargoQr",
-                    new { trackingNumber = Model.TrackingNumber })"
-             alt="Kargo Takip QR Kodu"
-             width="180"
-             height="180"
-             style="display:block; margin:20px auto;" />
-
-        <p>
-            QR kodu okutarak kargonuzun
-            güncel durumunu görüntüleyebilirsiniz.
-        </p>
-
-        <a href="@Url.Action(
-                    "Result",
-                    "CargoQr",
-                    new { trackingNumber = Model.TrackingNumber })"
-           target="_blank"
-           rel="noopener noreferrer"
-           class="btn btn-primary">
-            Takip Sayfasını Aç
-        </a>
-
-    </div>
-
-    <!-- GERİ DÖN -->
-    <div style="margin-top:25px;">
 
         <a asp-controller="UserCargos"
            asp-action="Index"
-           class="btn btn-secondary">
+           class="uc-button">
+            <span class="material-symbols-outlined">
+                arrow_back
+            </span>
             Kargolarıma Dön
         </a>
-
     </div>
 
+    <!-- KARGO DURUM KARTI -->
+    <div class="uc-card">
+        <div class="uc-card-body"
+             style="display:flex;
+            align-items:center;
+            justify-content:space-between;
+            gap:20px;
+            flex-wrap:wrap">
+
+            <div>
+                <div class="uc-detail-label">
+                    TAKİP NUMARASI
+                </div>
+
+                <div style="font-size:24px;
+                    font-weight:800;
+                    color:#153b60;
+                    margin-bottom:13px">
+                    @Model.TrackingNumber
+                </div>
+
+                <span class="uc-status @StatusClass(Model.Status)">
+                    @StatusName(Model.Status)
+                </span>
+            </div>
+
+            <div style="width:65px;
+                height:65px;
+                background:#fff1de;
+                color:#ed8900;
+                border-radius:16px;
+                display:grid;
+                place-items:center">
+
+                <span class="material-symbols-outlined"
+                      style="font-size:34px">
+                    package_2
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <div class="uc-columns">
+
+        <!-- SOL ALAN -->
+        <div>
+
+            <!-- KARGO BİLGİLERİ -->
+            <div class="uc-card">
+                <div class="uc-card-head">
+                    <div>
+                        <h2>Gönderi Bilgileri</h2>
+                        <p>Kargonuzun taşıma ve teslimat detayları.</p>
+                    </div>
+
+                    <span class="material-symbols-outlined"
+                          style="color:#f18b00">
+                        inventory_2
+                    </span>
+                </div>
+
+                <div class="uc-card-body">
+                    <div class="uc-detail-grid">
+
+                        <div>
+                            <div class="uc-detail-label">
+                                Çıkış Şubesi
+                            </div>
+                            <div class="uc-detail-value">
+                                @Model.OriginBranchName
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="uc-detail-label">
+                                Varış Şubesi
+                            </div>
+                            <div class="uc-detail-value">
+                                @Model.DestinationBranchName
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="uc-detail-label">
+                                Gönderi Tarihi
+                            </div>
+                            <div class="uc-detail-value">
+                                @Model.CreatedDate.ToString("dd.MM.yyyy")
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="uc-detail-label">
+                                Tahmini Teslimat
+                            </div>
+                            <div class="uc-detail-value">
+                                @Model.EstimatedDeliveryDate.ToString("dd.MM.yyyy")
+                            </div>
+                        </div>
+
+                        @if (Model.DeliveredAt.HasValue)
+                        {
+                            <div>
+                                <div class="uc-detail-label">
+                                    Gerçek Teslimat Tarihi
+                                </div>
+                                <div class="uc-detail-value">
+                                    @Model.DeliveredAt.Value.ToString("dd.MM.yyyy HH:mm")
+                                </div>
+                            </div>
+                        }
+
+                        <div>
+                            <div class="uc-detail-label">
+                                Toplam Hareket Kaydı
+                            </div>
+                            <div class="uc-detail-value">
+                                @movementList.Count kayıt
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- KARGO HAREKETLERİ -->
+            <div class="uc-card">
+                <div class="uc-card-head">
+                    <div>
+                        <h2>Kargo Hareket Geçmişi</h2>
+                        <p>Gönderinizin geçtiği operasyon aşamaları.</p>
+                    </div>
+
+                    <span class="uc-status">
+                        @movementList.Count hareket
+                    </span>
+                </div>
+
+                <div class="uc-card-body">
+
+                    @if (!movementList.Any())
+                    {
+                        <div class="uc-empty">
+                            <span class="material-symbols-outlined">
+                                history
+                            </span>
+                            Henüz kargo hareketi bulunmuyor.
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="uc-timeline">
+
+                            @foreach (var movement in movementList)
+                            {
+                                <div class="uc-timeline-item">
+
+                                    <div class="uc-timeline-dot">
+                                        <span class="material-symbols-outlined">
+                                            @(
+                                                movement.Status == CargoStatus.Delivered
+                                                ? "task_alt"
+                                                : movement.Status == CargoStatus.OutForDelivery
+                                                    ? "local_shipping"
+                                                    : movement.Status == CargoStatus.ReturnedToSender
+                                                        ? "assignment_return"
+                                                        : "package_2"
+                                            )
+                                        </span>
+                                    </div>
+
+                                    <div style="flex:1;min-width:0">
+                                        <div class="uc-timeline-title">
+                                            @StatusName(movement.Status)
+                                        </div>
+
+                                        <div class="uc-timeline-date">
+                                            @movement.MovementDate.AddHours(3).ToString("dd.MM.yyyy HH:mm")
+                                        </div>
+
+                                        @if (!string.IsNullOrWhiteSpace(movement.Description))
+                                        {
+                                            <div class="uc-timeline-desc">
+                                                @movement.Description
+                                            </div>
+                                        }
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+
+                </div>
+            </div>
+        </div>
+
+        <!-- SAĞ ALAN -->
+        <div>
+
+            <!-- QR KOD -->
+            <div class="uc-card">
+                <div class="uc-card-head">
+                    <div>
+                        <h2>QR Kod ile Takip</h2>
+                        <p>Gönderinizin takip bağlantısı.</p>
+                    </div>
+
+                    <span class="material-symbols-outlined"
+                          style="color:#ef8900">
+                        qr_code_2
+                    </span>
+                </div>
+
+                <div class="uc-card-body">
+                    <div class="uc-qr">
+                        <img src="@qrImageUrl"
+                             alt="@Model.TrackingNumber takip QR kodu" />
+
+                        <div class="uc-detail-value"
+                             style="margin-bottom:8px">
+                            @Model.TrackingNumber
+                        </div>
+
+                        <p style="font-size:12px;
+                            line-height:1.8;
+                            color:#8297ad;
+                            margin:0">
+                            QR kodu okutarak gönderinizin
+                            herkese açık takip sayfasını açabilirsiniz.
+                        </p>
+                    </div>
+
+                    <a href="@trackingUrl"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       class="uc-button primary"
+                       style="width:100%;margin-top:16px">
+                        <span class="material-symbols-outlined">
+                            open_in_new
+                        </span>
+                        Takip Sayfasını Aç
+                    </a>
+
+                    <a href="@qrImageUrl"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       class="uc-button"
+                       style="width:100%;margin-top:9px">
+                        <span class="material-symbols-outlined">
+                            qr_code_2
+                        </span>
+                        QR Görselini Aç
+                    </a>
+                </div>
+            </div>
+
+            <!-- TESLİMAT BİLGİSİ -->
+            <div class="uc-card">
+                <div class="uc-card-head">
+                    <div>
+                        <h2>Teslimat Durumu</h2>
+                        <p>Gönderinizin güncel sonucu.</p>
+                    </div>
+                </div>
+
+                <div class="uc-card-body">
+                    @if (Model.Status == CargoStatus.Delivered)
+                    {
+                        <div class="uc-info"
+                             style="background:#e8f8ef;
+                            border-color:#d4eedf;
+                            color:#16895c;
+                            margin:0">
+                            <span class="material-symbols-outlined">
+                                task_alt
+                            </span>
+                            Kargonuz başarıyla teslim edildi.
+                        </div>
+                    }
+                    else if (Model.Status == CargoStatus.ReturnedToSender)
+                    {
+                        <div class="uc-info"
+                             style="margin:0">
+                            <span class="material-symbols-outlined">
+                                assignment_return
+                            </span>
+                            Gönderiniz göndericiye iade edildi.
+                        </div>
+                    }
+                    else if (Model.Status == CargoStatus.DeliveryFailed ||
+                             Model.Status == CargoStatus.ReturnInProgress)
+                    {
+                        <div class="uc-info"
+                             style="background:#fff5e8;
+                            border-color:#ffe5bd;
+                            color:#96670d;
+                            margin:0">
+                            <span class="material-symbols-outlined">
+                                warning
+                            </span>
+                            Gönderiniz için operasyonel takip gerekiyor.
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="uc-info" style="margin:0">
+                            <span class="material-symbols-outlined">
+                                local_shipping
+                            </span>
+                            Kargonuzun teslimat süreci devam ediyor.
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
 </div>

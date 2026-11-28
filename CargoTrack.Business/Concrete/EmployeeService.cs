@@ -20,25 +20,59 @@ public class EmployeeService : IEmployeeService
         _branchRepository = branchRepository;
     }
 
-    // Çalışanları listele
+    // Tüm personeller - Admin
     public async Task<List<EmployeeDto>> GetAllAsync()
     {
         var employees = await _repository.GetAllAsync();
         var branches = await _branchRepository.GetAllAsync();
 
+        var branchNames = branches.ToDictionary(
+            x => x.Id,
+            x => x.BranchName);
+
         var result = employees.Adapt<List<EmployeeDto>>();
 
         foreach (var employee in result)
         {
-            employee.BranchName = branches
-                .FirstOrDefault(x => x.Id == employee.BranchId)?
-                .BranchName ?? string.Empty;
+            employee.BranchName =
+                branchNames.TryGetValue(
+                    employee.BranchId, out var name)
+                    ? name
+                    : string.Empty;
         }
 
         return result;
     }
 
-    // ID ile çalışan bul
+    // Yalnızca belirtilen şubedeki personeller
+    // Manager şube kimliğini Controller üzerinden alır.
+    public async Task<List<EmployeeDto>> GetByBranchIdAsync(
+        Guid branchId)
+    {
+        if (branchId == Guid.Empty)
+            return new List<EmployeeDto>();
+
+        var employees = await _repository.GetAllAsync();
+
+        var branchEmployees = employees
+            .Where(x => x.BranchId == branchId)
+            .OrderBy(x => x.FullName)
+            .ToList();
+
+        var branch = await _branchRepository.GetByIdAsync(branchId);
+        var branchName = branch?.BranchName ?? string.Empty;
+
+        var result = branchEmployees.Adapt<List<EmployeeDto>>();
+
+        foreach (var employee in result)
+        {
+            employee.BranchName = branchName;
+        }
+
+        return result;
+    }
+
+    // ID ile personel getir
     public async Task<EmployeeDto?> GetByIdAsync(Guid id)
     {
         var employee = await _repository.GetByIdAsync(id);
@@ -56,7 +90,7 @@ public class EmployeeService : IEmployeeService
         return dto;
     }
 
-    // Çalışan ekle veya güncelle
+    // Personel ekle veya güncelle
     public async Task<Guid> SaveAsync(EmployeeDto dto)
     {
         if (string.IsNullOrWhiteSpace(dto.EmployeeCode) ||
@@ -119,7 +153,7 @@ public class EmployeeService : IEmployeeService
         return employee.Id;
     }
 
-    // Çalışanı soft delete ile sil
+    // Soft delete
     public async Task<bool> DeleteAsync(Guid id)
     {
         var employee = await _repository.GetByIdAsync(id);

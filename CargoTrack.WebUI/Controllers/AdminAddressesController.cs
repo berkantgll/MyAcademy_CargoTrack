@@ -23,6 +23,20 @@ public class AdminAddressesController : Controller
         return View(addresses);
     }
 
+    [HttpGet]
+    public async Task<IActionResult> Details(Guid id)
+    {
+        if (id == Guid.Empty)
+            return BadRequest();
+
+        var address = await _addressService.GetByIdAsync(id);
+
+        if (address == null)
+            return NotFound();
+
+        return Json(address);
+    }
+
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(AddressDto dto)
@@ -36,14 +50,75 @@ public class AdminAddressesController : Controller
         try
         {
             dto.Id = Guid.Empty;
-
             await _addressService.SaveAsync(dto);
 
-            TempData["Success"] = "Adres başarıyla eklendi.";
+            TempData["Success"] = "Adres başarıyla oluşturuldu.";
         }
         catch (ArgumentException ex)
         {
             TempData["Error"] = ex.Message;
+        }
+        catch (InvalidOperationException ex)
+        {
+            TempData["Error"] = ex.Message;
+        }
+
+        return RedirectToAction(nameof(Index));
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Edit(AddressDto dto)
+    {
+        if (dto.Id == Guid.Empty || !ModelState.IsValid)
+        {
+            TempData["Error"] = "Geçersiz adres bilgileri.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        try
+        {
+            var existing = await _addressService.GetByIdAsync(dto.Id);
+
+            if (existing == null)
+            {
+                TempData["Error"] = "Adres bulunamadı.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            await _addressService.SaveAsync(dto);
+
+            TempData["Success"] = "Adres başarıyla güncellendi.";
+        }
+        catch (ArgumentException ex)
+        {
+            TempData["Error"] = ex.Message;
+        }
+        catch (InvalidOperationException ex)
+        {
+            TempData["Error"] = ex.Message;
+        }
+
+        return RedirectToAction(nameof(Index));
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Delete(Guid id)
+    {
+        try
+        {
+            if (id == Guid.Empty)
+            {
+                TempData["Error"] = "Geçersiz adres kaydı.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            var deleted = await _addressService.DeleteAsync(id);
+
+            TempData[deleted ? "Success" : "Error"] = deleted
+                ? "Adres başarıyla silindi."
+                : "Adres silinemedi. Adres bulunamıyor veya bir kargoyla ilişkili.";
         }
         catch (InvalidOperationException ex)
         {
