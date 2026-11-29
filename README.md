@@ -166,4 +166,90 @@ Sağ taraftaki dinamik gönderi özeti üzerinden seçilen müşteri, güzergâh
 ---
 
 
+## 📋 Kargo Detayları ve Operasyonel Durum Yönetimi
+
+CargoTrack, oluşturulan her gönderinin detaylı olarak görüntülenebildiği ve operasyonel süreçlerinin takip edilebildiği kapsamlı bir kargo yönetim altyapısına sahiptir.
+
+### 🔍 Kargo Detay Ekranı
+
+Kargo detay ekranında gönderiye ait bilgiler, güncel operasyonel durum ve hareket geçmişi tek bir arayüz üzerinden görüntülenebilmektedir.
+
+Bu ekranda;
+
+- Benzersiz kargo takip numarası
+- Güncel kargo durumu
+- Gönderinin oluşturulma tarihi
+- Tahmini teslimat tarihi
+- Toplam gönderi ücreti
+- Çıkış ve varış şubeleri
+- Kronolojik kargo hareket geçmişi
+- Önceki ve yeni durum bilgileri
+- QR kod ile dijital kargo takibi
+
+gibi bilgiler yer almaktadır.
+
+Her kargo hareketi tarih ve açıklama bilgileriyle kaydedilerek gönderinin operasyonel geçmişi takip edilebilir hale getirilmektedir.
+
+### 📸 Kargo Detayları ve Hareket Geçmişi
+
+<img width="1904" height="1079" alt="Ekran görüntüsü 2026-11-29 230039" src="https://github.com/user-attachments/assets/b28eab2a-0b5f-4705-bd70-2db8a2e66a16" />
+
+
+<br>
+
+### 📱 QR Kod ile Dijital Kargo Takibi
+
+CargoTrack, her gönderi için özel bir QR kod oluşturmaktadır.
+
+Kargo detay ekranında bulunan QR kod okutulduğunda kullanıcı, ilgili gönderinin herkese açık takip sayfasına yönlendirilmektedir.
+
+Bu sistem sayesinde;
+
+- Takip numarası manuel girilmeden kargo sorgulanabilir.
+- Gönderinin güncel operasyonel durumu görüntülenebilir.
+- Kargo hareket geçmişine erişilebilir.
+- Müşteriye ait özel bilgiler herkese açık takip ekranında paylaşılmaz.
+
+QR kod, kargo detay ekranında gönderi bilgileriyle birlikte sunulmaktadır.
+
+---
+
+### 🔄 Kargo Durum Yönetimi
+
+CargoTrack, gönderilerin oluşturulmasından teslimatına veya iadesine kadar geçen tüm operasyonel süreci belirli durumlar üzerinden yönetmektedir.
+
+Kargo yaşam döngüsünde aşağıdaki aşamalar bulunmaktadır:
+
+1. **Created:** Kargo oluşturuldu.
+2. **AtOriginBranch:** Kargo çıkış şubesinde.
+3. **AtTransferCenter:** Kargo transfer merkezinde.
+4. **AtDestinationBranch:** Kargo varış şubesinde.
+5. **OutForDelivery:** Kargo dağıtıma çıkarıldı.
+6. **Delivered:** Kargo başarıyla teslim edildi.
+7. **DeliveryFailed:** Teslimat gerçekleştirilemedi.
+8. **ReturnInProgress:** Kargo için iade süreci başlatıldı.
+9. **ReturnedToSender:** Kargo göndericiye iade edildi.
+
+### ⚙️ Operasyonel Durum Güncelleme
+
+Admin panelindeki durum yönetimi ekranı üzerinden gönderinin mevcut durumu görüntülenebilir ve sistem kurallarının izin verdiği yeni duruma geçiş yapılabilir.
+
+Durum güncelleme işlemlerinde;
+
+- Kargonun mevcut durumu kontrol edilir.
+- Yeni operasyonel durum seçilir.
+- İşleme ait açıklama girilebilir.
+- İşlemi gerçekleştiren personel seçilebilir.
+- Geçersiz durum geçişleri backend tarafında engellenir.
+- Başarılı durum değişiklikleri kargo hareket geçmişine kaydedilir.
+
+Bu yapı sayesinde gönderilerin operasyonel yaşam döngüsü kontrollü ve izlenebilir şekilde yönetilmektedir.
+
+### 📸 Kargo Durumunu Değiştir
+
+<img width="1919" height="1079" alt="9" src="https://github.com/user-attachments/assets/7861400a-3133-41aa-b40a-c676ce9032ef" />
+
+
+---
+
 
