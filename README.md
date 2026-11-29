@@ -50,3 +50,33 @@ Backend tarafında Repository ve Service katmanları kullanılarak iş kurallar�
 
 ---
 
+
+## 🏠 Ana Sayfa ve Kargo Takip Sistemi
+
+CargoTrack, kullanıcıların giriş yapmadan kargo durumlarını sorgulayabildiği, modern ve kullanıcı dostu bir takip arayüzüne sahiptir.
+
+Kullanıcılar kendilerine verilen **benzersiz takip numarasını** arama alanına girerek gönderilerinin güncel durumunu ve kargo hareketlerini görüntüleyebilir.
+
+Kargo takip sistemi üzerinden;
+
+- Kargonun güncel durumu
+- Gönderinin çıkış ve varış şubeleri
+- Tahmini teslimat tarihi
+- Kargonun operasyonel hareket geçmişi
+- Teslimat veya iade durumu
+
+gibi bilgilere erişilebilir.
+
+Takip sonuçları, kargo durumlarının kronolojik olarak gösterildiği bir **zaman çizelgesi (Tracking Timeline)** üzerinden sunulmaktadır.
+
+### 🔎 Kargo Takip Ekranı
+
+<img width="1919" height="1079" alt="image" src="https://github.com/user-attachments/assets/1b5258ca-98ba-44dd-b763-082cb694703b" />
+
+
+### 📦 Kargo Takip Sonucu
+
+<img width="1906" height="1079" alt="image" src="https://github.com/user-attachments/assets/349a87d2-867d-4cd9-9b98-0b1aa5ea9056" />
+
+---
+
