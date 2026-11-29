@@ -30,3 +30,23 @@
 </div>
 
 ---
+
+
+## ✨ Proje Hakkında
+
+**CargoTrack**, ASP.NET Core MVC, Entity Framework Core ve SQL Server kullanılarak geliştirilmiş, N-Katmanlı Mimari (N-Layer Architecture) üzerine kurulmuş kapsamlı bir kargo yönetim ve takip sistemidir.
+
+Proje; kargo gönderilerinin oluşturulması, fiyatlandırılması, şubeler arasında transfer edilmesi, dağıtıma çıkarılması, teslimat doğrulaması ve gerektiğinde iade sürecine alınması gibi operasyonel işlemleri tek bir platform üzerinden yönetmeyi amaçlamaktadır.
+
+Sistem, **ASP.NET Core Identity** ile entegre çalışan üç farklı kullanıcı rolüne sahiptir:
+
+- **Admin:** Kargo, şube, transfer merkezi, personel, müşteri, fiyat tarifesi ve operasyonel raporları yönetir.
+- **Manager:** Yalnızca sorumlu olduğu şubeye ait kargoları ve operasyonları yönetir. Dağıtım, teslimat doğrulama ve iade işlemlerini gerçekleştirir.
+- **User:** Kendi kargolarını görüntüler, gönderi detaylarını takip eder ve profil bilgilerini yönetir.
+
+CargoTrack'in öne çıkan özellikleri arasında **benzersiz takip numarası**, **QR kod ile kargo takibi**, **6 haneli teslimat doğrulaması**, **otomatik iade süreçleri**, **SLA tabanlı tahmini teslimat hesaplamaları**, **dinamik fiyatlandırma** ve **Audit Log ile işlem geçmişi takibi** bulunmaktadır.
+
+Backend tarafında Repository ve Service katmanları kullanılarak iş kuralları, veritabanı işlemleri ve kullanıcı arayüzü birbirinden ayrılmıştır. DTO yapıları, Mapster ve FluentValidation ile veri aktarımı ve doğrulama süreçleri yönetilmektedir.
+
+---
+
