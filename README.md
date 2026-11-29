@@ -523,12 +523,6 @@ Bu yapı sayesinde fiyat tarifeleri uygulama koduna sabitlenmeden yönetim panel
 
 CargoTrack, kargo oluşturma sırasında gönderinin fiziksel ağırlığını ve paket ölçülerini dikkate alarak hacimsel desi değerini hesaplamaktadır.
 
-**Hacimsel Desi Formülü:**
-
-\[
-Desi = \frac{En \times Boy \times Yükseklik}{3000}
-\]
-
 Paket ölçüleri santimetre cinsinden alınmaktadır.
 
 Fiyatlandırma hesabında fiziksel ağırlık ile hacimsel desi karşılaştırılarak ücretlendirmeye esas ağırlık belirlenmektedir.
@@ -595,4 +589,437 @@ Bu yapı sayesinde sistemdeki işlem geçmişi düzenli ve incelenebilir bir bi�
 <img width="1902" height="1079" alt="19" src="https://github.com/user-attachments/assets/606219db-c08e-4f98-b5ec-0f58341656d8" />
 
 ---
+
+
+## 👨‍💼 Manager Paneli ve Şubeye Özel Dashboard
+
+CargoTrack, şubelerin operasyonel süreçlerini yönetmek amacıyla **Manager (Şube Müdürü)** rolüne özel bir yönetim paneli sunmaktadır.
+
+ASP.NET Core Identity tabanlı rol ve şube yetkilendirmesi sayesinde her müdür, yalnızca sorumlu olduğu şubeyle ilişkili gönderilere ve operasyonel verilere erişebilmektedir.
+
+Bu yapı, farklı şubeler arasındaki veri erişimini sınırlandırarak operasyonların güvenli ve kontrollü şekilde yönetilmesini sağlamaktadır.
+
+### 📊 Şubeye Özel Dashboard
+
+Manager Dashboard, giriş yapan şube müdürünün sorumlu olduğu şubeye ait operasyonel verileri görüntüleyebildiği özel bir kontrol panelidir.
+
+Dashboard üzerinden;
+
+- Şubeyle ilişkili toplam kargo sayısı
+- Bugün şubeye gelen kargolar
+- Bugün şubeden çıkan kargolar
+- Dağıtım sürecindeki gönderiler
+- Bugün teslim edilen kargolar
+- Geciken kargolar
+- Sorunlu gönderiler
+- Son kargo hareketleri
+- Şubenin güncel operasyonel iş yükü
+
+takip edilebilmektedir.
+
+### 📦 Son Kargo Hareketleri
+
+Dashboard üzerinde bulunan **Son Kargo Hareketleri** tablosunda, şubeyle ilişkili gönderilerin güncel operasyonel işlemleri kronolojik olarak listelenmektedir.
+
+Bu tabloda;
+
+- Kargo takip numarası
+- Kargonun yeni durumu
+- İşlem tarihi
+- Operasyonel açıklama
+
+bilgileri görüntülenmektedir.
+
+### 📈 Operasyon Durumu
+
+Dashboard ekranındaki **Operasyon Durumu** alanı, şubenin güncel iş yükünü özetlemektedir.
+
+Bu alanda dağıtımdaki, geciken ve sorunlu kargoların sayıları ayrı göstergeler üzerinden sunulmaktadır.
+
+Dashboard verileri, giriş yapan müdürün bağlı olduğu şubenin operasyonel kayıtlarından hesaplanmaktadır.
+
+### 🔐 Şube Bazlı Yetkilendirme
+
+Manager rolündeki kullanıcıların erişim yetkileri yalnızca kullanıcı arayüzü üzerinden sınırlandırılmamaktadır.
+
+Backend tarafında gerçekleştirilen kontroller sayesinde;
+
+- Müdürler, kendi şubeleriyle ilişkili olmayan kargoları görüntüleyemez.
+- Yetkili olmadıkları gönderilerin durumlarını değiştiremez.
+- Admin paneline erişemez.
+- Yalnızca kendi şubelerinin operasyonlarını yönetebilir.
+- Başka şubelere ait yönetim işlemlerini gerçekleştiremez.
+
+Bu güvenlik kontrolleri, doğrudan URL üzerinden yapılan yetkisiz erişim denemelerini de kapsamaktadır.
+
+### 📸 Manager Dashboard
+
+<img width="1902" height="1079" alt="CargoTrack Manager Dashboard - Ankara Şubesi Operasyon Merkezi" src="https://github.com/user-attachments/assets/695961a1-b1ec-4e2c-972d-85f2efe7ec23" />
+
+---
+
+
+## 📦 Şube Kargoları, Dağıtım ve Teslimat Operasyonları
+
+CargoTrack'in Manager paneli, şube müdürlerinin sorumlu oldukları şubeyle ilişkili gönderileri görüntüleyebildiği ve yetkileri dahilinde operasyonel işlemler gerçekleştirebildiği bir yönetim altyapısına sahiptir.
+
+### 📋 Şube Kargoları
+
+**Şube Kargoları** ekranında yalnızca giriş yapan müdürün bağlı olduğu şubeyle ilişkili gönderiler listelenmektedir.
+
+Bu ekran üzerinden;
+
+- Şubeyle ilişkili toplam kargo sayısını görüntüleme
+- Devam eden ve tamamlanan gönderileri takip etme
+- Teslim edilmiş, sorunlu ve iade sürecindeki kargoları inceleme
+- Takip numarasına veya şube adına göre arama
+- Gönderi durumuna göre filtreleme
+- Standart ve acil gönderileri filtreleme
+- Kargoları sayfalama ile listeleme
+- Yetkili olunan gönderilerin durumlarını yönetme
+
+işlemleri gerçekleştirilebilmektedir.
+
+Arama ve filtreleme işlemleri **Entity Framework Core üzerinden SQL Server tarafında** gerçekleştirilmektedir.
+
+### 📸 Şube Kargoları Ekranı
+
+<img width="1904" height="1079" alt="21" src="https://github.com/user-attachments/assets/61fc0b16-1fa6-4e68-9291-308a89f9e9b1" />
+
+<br>
+
+### 🔄 Kargo Durum Yönetimi
+
+Manager panelinde şube müdürleri, yalnızca yetkili oldukları kargolar için geçerli durum değişiklikleri gerçekleştirebilir.
+
+Durum güncelleme ekranında;
+
+- Kargonun takip numarası ve mevcut durumu
+- Geçiş yapılabilecek yeni durumlar
+- İşlem açıklaması
+- İşlemi gerçekleştiren şube personeli
+- Teslimat doğrulama bilgileri
+- Operasyonel işlem özeti
+
+görüntülenmektedir.
+
+Sistem, mevcut kargo durumuna ve kullanıcının şube yetkisine göre izin verilen durum geçişlerini kontrol etmektedir.
+
+### 📸 Kargo Durum Yönetimi Ekranı
+
+<img width="1904" height="1079" alt="22" src="https://github.com/user-attachments/assets/c3bdf7a9-cf24-4d17-aadc-bc08ca1c1a89" />
+
+<br>
+
+### 🔐 6 Haneli Teslimat Doğrulaması
+
+CargoTrack, gönderilerin güvenli şekilde teslim edilebilmesi için **6 haneli teslimat doğrulama sistemi** kullanmaktadır.
+
+Kargo dağıtıma çıkarıldığında oluşturulan doğrulama kodu, teslimat sırasında alıcıdan istenmektedir.
+
+Teslimat işleminin tamamlanabilmesi için;
+
+1. Kargonun dağıtım aşamasında olması
+2. Yetkili şube personelinin seçilmesi
+3. Alıcıya ait doğrulama kodunun girilmesi
+4. Teslim alan kişinin ad soyad bilgisinin kaydedilmesi
+5. Girilen kodun sistem tarafından doğrulanması
+6. Geçerli durum ve şube yetkisi kontrollerinin sağlanması
+
+gerekmektedir.
+
+Doğrulama başarılı olduğunda gönderi **Delivered (Teslim Edildi)** durumuna geçirilerek teslimat bilgileri sisteme kaydedilmektedir.
+
+### ✅ Teslimat Doğrulama Ekranı
+
+**Teslimat Doğrulama** ekranı, dağıtımdaki gönderilerin güvenli biçimde teslim edilmesini sağlamak amacıyla hazırlanmıştır.
+
+Bu ekranda;
+
+- Takip numarası
+- 6 haneli teslimat kodu
+- Teslim alan kişinin adı soyadı
+- Teslimatı gerçekleştiren personel
+- İşlem açıklaması
+- Doğrulama rehberi
+
+yer almaktadır.
+
+Böylece teslimat işlemi yalnızca fiziksel teslimle değil, aynı zamanda sistemsel doğrulama ile tamamlanmaktadır.
+
+### 📸 Teslimat Doğrulama Ekranı
+
+<img width="1905" height="1079" alt="24" src="https://github.com/user-attachments/assets/88723036-6532-4bf1-838d-b29eb4479519" />
+
+<br>
+
+### 🚚 Dağıtım Yönetimi
+
+**Dağıtım Yönetimi** ekranı, varış şubesindeki ve dağıtıma çıkarılmış gönderilerin operasyonel olarak takip edilmesini sağlamaktadır.
+
+Şube müdürleri bu ekran üzerinden;
+
+- Şubeyle ilişkili kargo sayısını
+- Dağıtımdaki gönderileri
+- Bugün teslim edilen kargoları
+- Geciken gönderileri
+- Dağıtım listesindeki kargoları
+- Takip numarası ve şubeye göre arama sonuçlarını
+- Gönderilerin güncel durumlarını
+
+görüntüleyebilmektedir.
+
+İlgili gönderiler için **Durumu Yönet** seçeneği üzerinden yetkili operasyonel işlemlere geçiş yapılabilmektedir.
+
+### 📸 Dağıtım Yönetimi Ekranı
+
+<img width="1919" height="1079" alt="23" src="https://github.com/user-attachments/assets/0a8b063c-5dec-4386-9603-687b19b6d695" />
+
+---
+
+
+## 📊 Şube Raporları ve Performans Analizi
+
+CargoTrack, şube müdürlerinin sorumlu oldukları şubeye ait operasyonel performansı analiz edebilmeleri için özel bir **Şube Raporları** ekranı sunmaktadır.
+
+Bu ekran, Admin panelindeki genel raporlama sisteminden farklı olarak yalnızca giriş yapan Manager kullanıcısının bağlı bulunduğu şubenin verilerini göstermektedir.
+
+### 📈 Şube Performans Göstergeleri
+
+Şube Raporları ekranında aşağıdaki operasyonel istatistikler görüntülenmektedir:
+
+- Şubeyle ilişkili toplam kargo sayısı
+- Dağıtım sürecindeki gönderiler
+- Bugün teslim edilen kargolar
+- Geciken gönderiler
+- Toplam başarılı teslimat sayısı
+- Göndericiye iade edilen kargolar
+- Tamamlanan gönderiler üzerinden teslimat başarı oranı
+- SLA süresini aşan gönderiler
+
+**Teslimat başarı oranı**, teslimat veya iade ile sonuçlanmış gönderiler üzerinden hesaplanmaktadır.
+
+### 📊 Kargo Durum Dağılımı
+
+Şube Raporları ekranında gönderilerin mevcut durumları grafiksel olarak gösterilmektedir.
+
+Bu bölüm sayesinde şube müdürleri;
+
+- Oluşturulan gönderileri
+- Çıkış şubesindeki kargoları
+- Dağıtımdaki gönderileri
+- Başarıyla teslim edilen kargoları
+- Teslimatı gerçekleştirilemeyen gönderileri
+- İade edilen kargoları
+
+tek bir ekran üzerinden takip edebilmektedir.
+
+### 🔐 Şubeye Özel Veri Erişimi
+
+Raporlar, giriş yapan Manager kullanıcısının atanmış olduğu şubeye göre hazırlanır.
+
+Böylece farklı şubelere ait operasyonel raporlara ve istatistiklere yetkisiz erişim engellenmektedir.
+
+### 📸 Manager Şube Raporları
+
+<img width="1919" height="1079" alt="Ekran görüntüsü 2026-11-30 003734" src="https://github.com/user-attachments/assets/89e32b63-58f3-4e8a-8157-01a66220af53" />
+
+---
+
+
+## 👤 Kullanıcı Paneli ve Kişisel Kargo Yönetimi
+
+CargoTrack, müşterilerin kendilerine ait gönderileri takip edebilmeleri ve hesap bilgilerini yönetebilmeleri için **User (Müşteri)** rolüne özel bir kullanıcı paneli sunmaktadır.
+
+ASP.NET Core Identity ile gerçekleştirilen kimlik doğrulama ve kullanıcı bazlı veri erişim kontrolleri sayesinde müşteriler yalnızca kendi hesaplarıyla ilişkili gönderilerin özel detaylarını görüntüleyebilmektedir.
+
+### 🏠 Kullanıcı Dashboard
+
+Kullanıcı Dashboard ekranı, müşterilerin gönderilerine ilişkin temel bilgileri tek bir yerden takip etmelerini sağlamaktadır.
+
+Dashboard üzerinden;
+
+- Kullanıcı hesabıyla ilişkili toplam kargo sayısı
+- Aktif gönderiler
+- Başarıyla teslim edilen kargolar
+- Göndericiye iade edilen kargolar
+- Gelen ve gönderilen kargo sayıları
+- Son oluşturulan gönderiler
+- Gönderilerin güncel durumları
+- Tahmini teslimat tarihleri
+
+görüntülenebilmektedir.
+
+**Gönderi Hareketliliğim** bölümünde kullanıcıların alıcı veya gönderici olarak ilişkili olduğu gönderilerin sayıları ayrı ayrı sunulmaktadır.
+
+### 📸 Kullanıcı Dashboard
+
+<img width="1901" height="1079" alt="26" src="https://github.com/user-attachments/assets/94023afb-a6b1-4ca6-89c6-db688d6919d5" />
+
+<br>
+
+### 📦 Son Kargolarım ve Kargo Hareketleri
+
+Dashboard üzerinde bulunan **Son Kargolarım** tablosunda müşterinin en son oluşturulan gönderileri listelenmektedir.
+
+Bu tabloda;
+
+- Kargo takip numarası
+- Gönderi yönü (Gelen / Gönderilen)
+- Güncel kargo durumu
+- Oluşturulma tarihi
+- Tahmini teslimat tarihi
+
+bilgileri görüntülenmektedir.
+
+**Son Kargo Hareketleri** bölümünde ise gönderilerin operasyonel durum değişiklikleri kronolojik bir zaman çizelgesi üzerinden gösterilmektedir.
+
+Her hareket kaydında gönderinin takip numarası, yeni durumu, işlem tarihi ve açıklaması görüntülenmektedir.
+
+Bu sayede kullanıcılar kargolarının çıkış şubesinden teslimat aşamasına kadar geçirdiği süreçleri takip edebilmektedir.
+
+### 📸 Son Kargo Hareketleri
+
+<img width="1905" height="1079" alt="27" src="https://github.com/user-attachments/assets/1552838b-0e1b-43e0-8f3d-23806f84021f" />
+
+<br>
+
+### 📋 Kargolarım — Gönderi Listeleme ve Filtreleme
+
+**Kargolarım** ekranı, müşterilerin gönderdikleri veya alacakları tüm kargoları tek bir liste üzerinden görüntülemelerini sağlamaktadır.
+
+Bu ekran üzerinden;
+
+- Kullanıcıya ait toplam gönderi sayısını görüntüleme
+- Aktif, teslim edilen ve iade edilen kargoları takip etme
+- Takip numarasına veya şubeye göre arama
+- Gönderi durumuna göre filtreleme
+- Kargolar arasında sayfalama ile gezinme
+- Gönderinin çıkış ve varış şubelerini görüntüleme
+- Gönderi tipini ve güncel durumu inceleme
+- Kargo detaylarına erişme
+
+işlemleri gerçekleştirilebilmektedir.
+
+Arama ve filtreleme işlemleri **Entity Framework Core aracılığıyla SQL Server tarafında** gerçekleştirilmektedir.
+
+Kullanıcı bazlı erişim kontrolleri sayesinde başka müşterilere ait özel gönderi detaylarına doğrudan URL üzerinden erişilmesi engellenmektedir.
+
+### 📸 Kargolarım Ekranı
+
+<img width="1919" height="1079" alt="28" src="https://github.com/user-attachments/assets/2901a8bd-eb87-497a-9b5c-75c082460ba9" />
+
+<br>
+
+### 🔍 Kargo Detayları ve QR Kod ile Takip
+
+CargoTrack, kullanıcıların kendilerine ait gönderilerin detaylarını inceleyebilmeleri için özel bir **Kargo Detayı** ekranı sunmaktadır.
+
+Bu ekran üzerinden;
+
+- Benzersiz kargo takip numarası
+- Gönderinin güncel operasyonel durumu
+- Çıkış ve varış şubeleri
+- Gönderinin oluşturulma tarihi
+- Tahmini teslimat tarihi
+- Toplam kargo hareketi sayısı
+- Kronolojik kargo hareket geçmişi
+- QR kod ile dijital kargo takibi
+- Güncel teslimat durumu
+
+gibi bilgilere erişilebilmektedir.
+
+### 📦 Kargo Hareket Geçmişi
+
+Kargo hareketleri, gönderinin geçtiği operasyonel aşamaları gösteren kronolojik bir zaman çizelgesi üzerinde sunulmaktadır.
+
+Her hareket kaydında kargonun durumu, işlem tarihi ve operasyonel açıklama bilgileri görüntülenmektedir.
+
+Bu sayede kullanıcılar gönderilerinin çıkış şubesinden transfer merkezine, varış şubesinden dağıtım ve teslimat aşamasına kadar olan yolculuğunu takip edebilmektedir.
+
+### 📱 QR Kod ile Dijital Takip
+
+Her gönderiye özel oluşturulan QR kod üzerinden kargonun herkese açık takip sayfasına erişim sağlanmaktadır.
+
+Kullanıcılar QR kodu okutarak veya **Takip Sayfasını Aç** butonuna tıklayarak gönderinin güncel durumunu görüntüleyebilmektedir.
+
+Herkese açık takip ekranında müşteri adresleri, telefon numaraları ve teslimat doğrulama kodları paylaşılmamaktadır.
+
+### 📸 Kullanıcı Kargo Detayı
+
+<img width="1905" height="1079" alt="29" src="https://github.com/user-attachments/assets/cf33a183-d002-494e-8dbb-a2fc928a46f8" />
+
+<br>
+
+### ⚙️ Profil ve Hesap Güvenliği
+
+CargoTrack, müşterilerin kişisel bilgilerini ve hesap güvenliğini yönetebilmeleri için özel bir **Profilim** ekranı sunmaktadır.
+
+Profil ekranında kullanıcılar;
+
+- Ad ve soyad bilgilerini görüntüleyebilir ve güncelleyebilir.
+- Telefon numarasını değiştirebilir.
+- Hesabına kayıtlı e-posta adresini görüntüleyebilir.
+- Mevcut şifresini kullanarak yeni şifre belirleyebilir.
+
+Güvenlik amacıyla e-posta adresi profil ekranından doğrudan değiştirilememektedir.
+
+Şifre güncelleme işlemleri **ASP.NET Core Identity** üzerinden gerçekleştirilmekte, profil değişiklikleri ise kullanıcı hesabıyla ilişkili müşteri kaydına uygulanmaktadır.
+
+Profil güncelleme işlemleri **Audit Log** sistemiyle kayıt altına alınmaktadır.
+
+### 📸 Kullanıcı Profil Yönetimi
+
+<img width="1919" height="1079" alt="30" src="https://github.com/user-attachments/assets/209c5f37-4969-4034-b2c0-0d5440e565d1" />
+
+---
+
+
+## 🛠️ Kullanılan Teknolojiler
+
+| Teknoloji | Kullanım Amacı |
+|---|---|
+| .NET 8 | Uygulama geliştirme platformu |
+| ASP.NET Core MVC | Web uygulaması ve MVC mimarisi |
+| C# | Backend geliştirme ve iş kuralları |
+| SQL Server | İlişkisel veritabanı yönetimi |
+| Entity Framework Core | ORM ve veritabanı işlemleri |
+| ASP.NET Core Identity | Kimlik doğrulama ve rol bazlı yetkilendirme |
+| N-Layer Architecture | Katmanlı mimari ve sorumlulukların ayrılması |
+| Repository Pattern | Veri erişim işlemlerinin soyutlanması |
+| Dependency Injection | Bağımlılıkların yönetimi |
+| Mapster | Entity ve DTO dönüşümleri |
+| FluentValidation | Veri doğrulama ve iş kurallarının desteklenmesi |
+| LINQ | Veri sorgulama ve filtreleme |
+| QRCoder | Kargoya özel QR kod oluşturma |
+| Bootstrap | Responsive kullanıcı arayüzü |
+| HTML5 & CSS3 | Sayfa yapısı ve arayüz tasarımı |
+| JavaScript | Dinamik kullanıcı etkileşimleri |
+| Audit Logging | İşlem geçmişi ve veri değişikliklerinin takibi |
+| SLA Management | Tahmini teslimat ve gecikme kontrolü |
+
+---
+
+## 👨‍💻 Geliştirici
+
+**Berkant Gülel**  
+Yazılım Mühendisi
+
+[![GitHub](https://img.shields.io/badge/GitHub-berkantgll-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/berkantgll)
+
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-Berkant_Gülel-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/berkant-gülel-06783b286/)
+
+---
+
+<div align="center">
+
+### 📦 CargoTrack
+
+**Smart Cargo Management & Tracking System**
+
+*Secure Shipments • Smart Operations • Seamless Tracking*
+
+Developed by **Berkant Gülel** © 2026
+
+</div>
 
