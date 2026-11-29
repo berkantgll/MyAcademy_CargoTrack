@@ -78,5 +78,92 @@ Takip sonuçları, kargo durumlarının kronolojik olarak gösterildiği bir **z
 
 <img width="1906" height="1079" alt="image" src="https://github.com/user-attachments/assets/349a87d2-867d-4cd9-9b98-0b1aa5ea9056" />
 
+
+### 🖨️ Kargo Takip Çıktısı ve PDF
+
+CargoTrack, kullanıcıların kargo takip sonuçlarını yazdırabilmesine veya PDF formatında kaydedebilmesine olanak tanır.
+
+Tarayıcının yazdırma özelliği üzerinden gönderinin takip numarası, güzergâhı, teslimat bilgileri ve hareket geçmişi yazdırılabilir bir düzende sunulmaktadır.
+
+Bu sayede kullanıcılar gönderilerine ait takip bilgilerini dijital olarak saklayabilir veya fiziksel çıktı alabilir.
+
+<img width="1309" height="1005" alt="image" src="https://github.com/user-attachments/assets/40d3508e-e562-450f-b9d5-01bb8de6460c" />
+
+<br>
+
 ---
+
+
+## 📊 Admin Paneli ve Dashboard
+
+CargoTrack'in Admin paneli, kargo operasyonlarının merkezi olarak yönetildiği kapsamlı bir kontrol panelidir.
+
+Yöneticiler; kargo gönderilerini, şubeleri, transfer merkezlerini, müşterileri, personelleri, fiyat tarifelerini ve operasyonel raporları tek bir arayüz üzerinden yönetebilir.
+
+### 📈 Dashboard ve Genel İstatistikler
+
+Admin Dashboard ekranında sistemin operasyonel durumu özetlenmektedir.
+
+Dashboard üzerinden;
+
+- Toplam kargo sayısı
+- Aktif ve teslim edilmiş gönderiler
+- Teslimat ve iade süreçleri
+- Şube ve müşteri istatistikleri
+- Güncel operasyonel hareketler
+
+gibi bilgiler takip edilebilmektedir.
+
+Bu yapı, yöneticilerin kargo operasyonlarının genel durumunu tek bir ekran üzerinden değerlendirmesini sağlar.
+
+<img width="1902" height="1079" alt="image" src="https://github.com/user-attachments/assets/1cf4ebee-0c7c-49b1-94c1-e1788b7e2fc1" />
+
+---
+
+
+## 📦 Kargo Yönetimi
+
+CargoTrack'in Admin paneli üzerinden tüm kargo gönderileri merkezi olarak yönetilebilmektedir.
+
+Yöneticiler, sistemde kayıtlı kargoları görüntüleyebilir, gönderi detaylarını inceleyebilir, yeni kargo oluşturabilir ve gönderilerin operasyonel durumlarını takip edebilir.
+
+### 📋 Kargo Listeleme ve Filtreleme
+
+Kargo yönetim ekranında gönderiler, detaylı bir tablo yapısıyla listelenmektedir.
+
+Bu ekran üzerinden;
+
+- Takip numarasına göre kargo arama
+- Gönderi durumuna göre filtreleme
+- Gönderi tipine göre filtreleme
+- Çıkış ve varış şubelerini görüntüleme
+- Gönderici ve alıcı bilgilerini inceleme
+- Sayfalama (Pagination) ile kargo kayıtları arasında gezinme
+- Kargo detaylarına erişme
+
+işlemleri gerçekleştirilebilmektedir.
+
+<img width="1903" height="1079" alt="5" src="https://github.com/user-attachments/assets/167d7808-078f-4662-9fbb-16b452a41350" />
+
+<br>
+
+
+### 📸 Yeni Kargo Oluşturma Ekranı
+
+<img width="1900" height="1079" alt="6" src="https://github.com/user-attachments/assets/d4a61582-570e-4b19-9b6d-232396359d42" />
+
+
+<br>
+
+### 🛡️ Ek Hizmetler ve Gönderi Özeti
+
+Kargo oluşturma ekranında özel paketleme, hediye paketi, sigorta ve kırılabilir gönderi seçenekleri sunulmaktadır.
+
+Sağ taraftaki dinamik gönderi özeti üzerinden seçilen müşteri, güzergâh, teslimat adresi, gönderi tipi, ağırlık ve hacimsel desi bilgileri görüntülenebilir.
+
+<img width="1903" height="1078" alt="7" src="https://github.com/user-attachments/assets/1c239250-f9af-4b5a-93df-6bf9ff42574c" />
+
+---
+
+
 
