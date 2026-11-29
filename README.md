@@ -152,7 +152,6 @@ işlemleri gerçekleştirilebilmektedir.
 
 <img width="1900" height="1079" alt="6" src="https://github.com/user-attachments/assets/d4a61582-570e-4b19-9b6d-232396359d42" />
 
-
 <br>
 
 ### 🛡️ Ek Hizmetler ve Gönderi Özeti
@@ -249,7 +248,351 @@ Bu yapı sayesinde gönderilerin operasyonel yaşam döngüsü kontrollü ve izl
 
 <img width="1919" height="1079" alt="9" src="https://github.com/user-attachments/assets/7861400a-3133-41aa-b40a-c676ce9032ef" />
 
+---
+
+
+## 📊 Operasyon Raporları ve Performans Analizi
+
+CargoTrack, kargo operasyonlarının performansını analiz etmek ve yöneticilerin operasyonel süreçleri takip edebilmesini sağlamak amacıyla kapsamlı bir raporlama sistemi sunmaktadır.
+
+Admin panelindeki **Operasyon Raporları** ekranı üzerinden gönderi istatistikleri, teslimat performansı, şube verimliliği ve personel faaliyetleri tek bir merkezden incelenebilmektedir.
+
+### 📈 Genel İstatistikler ve SLA Performansı
+
+Operasyon raporlarında aşağıdaki temel göstergeler bulunmaktadır:
+
+- Toplam kargo sayısı
+- Aktif ve teslim edilmiş gönderiler
+- Geciken kargo sayısı
+- Genel teslimat oranı
+- Zamanında teslimat oranı
+- İade oranı
+- Ortalama teslimat süresi
+- Aktif şube ve personel sayısı
+
+**SLA (Service Level Agreement)** kapsamında gönderilerin tahmini teslimat tarihleri ile gerçekleşen teslimat süreleri karşılaştırılmaktadır.
+
+Tahmini teslimat süresi geçmiş ve henüz tamamlanmamış gönderiler geciken kargo olarak değerlendirilirken, zamanında gerçekleştirilen teslimatlar ayrı bir performans göstergesi olarak raporlanmaktadır.
+
+### 📉 Kargo Trafiği ve Durum Dağılımı
+
+Raporlama ekranında son 7 günlük kargo trafiği grafiksel olarak sunulmaktadır.
+
+Bunun yanında gönderilerin mevcut durumları, toplam kargo sayısına göre dağılımlarıyla birlikte görüntülenmektedir.
+
+Bu sayede yöneticiler operasyonel yoğunluğu ve gönderilerin hangi aşamalarda bulunduğunu kolayca analiz edebilmektedir.
+
+### 📸 Operasyon Raporları Dashboard
+
+<img width="1901" height="1079" alt="10" src="https://github.com/user-attachments/assets/2874e32b-e868-474a-90cb-a1af2916a782" />
+
+<br>
+
+### 🏢 Şube Bazlı Performans Analizi
+
+CargoTrack, şubelerin operasyonel performansını değerlendirmek için detaylı raporlama seçenekleri sunmaktadır.
+
+Şube performans raporlarında;
+
+- En fazla kargo gönderen şubeler
+- En fazla başarılı teslimat gerçekleştiren şubeler
+- Şubeye göre toplam gönderi sayısı
+- Teslim edilen ve iade edilen kargolar
+- Şube bazlı geciken gönderi sayıları
+- Günlük operasyonel işlem hacmi
+- Sonuçlanmış gönderiler üzerinden teslimat başarı oranı
+
+gibi bilgiler görüntülenebilmektedir.
+
+Ayrıca **En Fazla Geciken Kargoya Sahip Şubeler** raporu ile teslimat süresini aşan gönderiler şube bazında analiz edilebilmektedir.
+
+### 👨‍💼 Personel Performansı ve Günlük İşlem Hacmi
+
+Operasyon raporlarında personellerin gerçekleştirdiği teslimatlar ve başarısız teslimat denemeleri takip edilebilmektedir.
+
+Personel performans raporlarında;
+
+- Başarılı teslimat sayıları
+- Başarısız teslimat denemeleri
+- Günlük operasyonel işlem sayıları
+
+gibi veriler görüntülenmektedir.
+
+Bu yapı, şubelerdeki operasyonel iş yükünün ve personel faaliyetlerinin değerlendirilmesini sağlamaktadır.
+
+### 📸 Şube ve Personel Performans Raporları
+
+<img width="1905" height="1079" alt="11" src="https://github.com/user-attachments/assets/ec28bc81-aa4f-4f37-8d5a-6fe5d39604e5" />
+
+<br>
+
+### 🖨️ Rapor Yazdırma
+
+Operasyon Raporları ekranında bulunan **Raporu Yazdır** seçeneği ile raporlar yazdırılabilir veya tarayıcı üzerinden PDF olarak kaydedilebilir.
+
+Bu özellik, operasyonel verilerin arşivlenmesini ve paylaşılmasını kolaylaştırmaktadır.
+
+<img width="1275" height="900" alt="12" src="https://github.com/user-attachments/assets/27b5fb13-6c76-4375-b015-77dfc87df0d6" />
 
 ---
 
+
+## 🏢 Şube ve Transfer Merkezi Yönetimi
+
+CargoTrack, kargo operasyonlarının farklı lokasyonlarda yönetilmesini sağlamak amacıyla şube ve transfer merkezi yönetim sistemine sahiptir.
+
+Admin paneli üzerinden şubeler ve transfer merkezleri oluşturulabilir, mevcut kayıtlar güncellenebilir ve operasyonel durumları takip edilebilir.
+
+### 🏬 Şube Yönetimi
+
+Şube Yönetimi ekranı üzerinden sistemde kayıtlı tüm şubeler merkezi olarak yönetilmektedir.
+
+Bu ekran üzerinden;
+
+- Yeni şube oluşturma
+- Şube adı, kodu, şehir ve iletişim bilgilerini düzenleme
+- Aktif ve pasif şubeleri görüntüleme
+- Şube adına veya şehre göre arama
+- Şube kayıtlarını silme
+- Toplam, aktif ve pasif şube sayılarını takip etme
+- Hizmet verilen şehir sayısını görüntüleme
+
+işlemleri gerçekleştirilebilmektedir.
+
+Şubelerin kendilerine ait benzersiz kodları bulunmaktadır. Bu yapı, şubelerin operasyonel süreçlerde birbirinden ayrılmasını sağlamaktadır.
+
+Yeni oluşturulan şubeler başlangıçta pasif olarak tanımlanabilmekte ve ilgili şubeye daha sonra bir müdür atanabilmektedir.
+
+### 📸 Şube Yönetimi Ekranı
+
+<img width="1900" height="1079" alt="13" src="https://github.com/user-attachments/assets/d74cc67f-aa7b-46f4-b1b2-ac5ed75badb7" />
+
+<br>
+
+### 🚚 Transfer Merkezi Yönetimi
+
+CargoTrack, gönderilerin şubeler arasındaki taşıma süreçlerinde kullanılmak üzere transfer merkezlerinin yönetilmesini desteklemektedir.
+
+Admin panelindeki Transfer Merkezi Yönetimi ekranı üzerinden;
+
+- Yeni transfer merkezi oluşturma
+- Transfer merkezi kodu ve adını belirleme
+- Transfer merkezinin bulunduğu şehri tanımlama
+- İletişim bilgilerini yönetme
+- Mevcut transfer merkezlerini düzenleme
+- Transfer merkezi kayıtlarını silme
+- Aktif ve pasif merkezleri takip etme
+- Hizmet verilen şehir sayılarını görüntüleme
+
+işlemleri gerçekleştirilebilmektedir.
+
+Transfer merkezleri, kargoların çıkış şubesinden varış şubesine taşınması sırasında kullanılan lojistik operasyon noktalarını temsil etmektedir.
+
+### 📸 Transfer Merkezi Yönetimi Ekranı
+
+<img width="1919" height="1079" alt="14" src="https://github.com/user-attachments/assets/9d1e4567-449b-4ebd-9ef1-8863ba834d4b" />
+
+---
+
+
+## 👨‍💼 Müdür Atamaları ve Personel Yönetimi
+
+CargoTrack, kullanıcıların rol bazlı yetkilendirilmesini ve çalışanların şubelere atanmasını sağlayan kapsamlı bir personel yönetim altyapısına sahiptir.
+
+Admin paneli üzerinden kullanıcı rolleri, şube müdürü atamaları ve operasyonel personel kayıtları merkezi olarak yönetilebilmektedir.
+
+### 🔐 Kullanıcı Rolleri ve Şube Müdürü Atamaları
+
+CargoTrack, **ASP.NET Core Identity** altyapısını kullanarak üç farklı kullanıcı rolünü desteklemektedir:
+
+- **Admin:** Sistemin tüm yönetim ve operasyonel işlemlerini gerçekleştirebilir.
+- **Manager:** Yalnızca sorumlu olduğu şubenin kargolarını ve operasyonlarını yönetebilir.
+- **User:** Kendi gönderilerini ve hesap bilgilerini görüntüleyebilir.
+
+**Müdür ve Kullanıcı Yönetimi** ekranı üzerinden;
+
+- Sistemde kayıtlı kullanıcıları listeleme
+- Kullanıcıları e-posta adresine göre arama
+- Kullanıcıların mevcut rollerini görüntüleme
+- Kullanıcılara Manager veya User rolü atama
+- Manager rolündeki kullanıcıları belirli şubelere bağlama
+- Kullanıcıların rol ve şube atamalarını güncelleme
+- Yönetici hesabının yetkisiz rol değişikliklerine karşı korunması
+
+işlemleri gerçekleştirilmektedir.
+
+Şube müdürlerinin erişim yetkileri, kullanıcıya atanan şube üzerinden belirlenmektedir.
+
+Bu yapı sayesinde **Manager rolündeki kullanıcıların farklı şubelere ait operasyonel verilere erişimi backend tarafında engellenmektedir.**
+
+### 📸 Müdür ve Kullanıcı Yönetimi
+
+<img width="1903" height="1079" alt="15" src="https://github.com/user-attachments/assets/21365791-9b37-483c-9a3e-512d94951471" />
+
+<br>
+
+### 👥 Personel Yönetimi
+
+CargoTrack, şubelerde görev yapan operasyonel çalışanların merkezi olarak yönetilebilmesini sağlamaktadır.
+
+Admin panelindeki Personel Yönetimi ekranı üzerinden;
+
+- Yeni personel oluşturma
+- Personel bilgilerini görüntüleme ve güncelleme
+- Personellere benzersiz çalışan kodu tanımlama
+- Çalışanları belirli şubelere atama
+- Aktif ve pasif personelleri görüntüleme
+- Personel kayıtlarını silme
+- İsim, personel kodu veya telefon numarasına göre arama
+- Şubeye ve personel durumuna göre filtreleme
+
+işlemleri gerçekleştirilebilmektedir.
+
+### 📊 Personel İstatistikleri
+
+Personel Yönetimi ekranında çalışanlara ait temel istatistikler de sunulmaktadır:
+
+- Toplam personel sayısı
+- Aktif personel sayısı
+- Pasif personel sayısı
+- Personel bulunan şube sayısı
+
+Bu yapı sayesinde yöneticiler çalışanların şube dağılımını ve aktiflik durumlarını tek bir ekran üzerinden takip edebilmektedir.
+
+### 📸 Personel Yönetimi Ekranı
+
+<img width="1902" height="1079" alt="16" src="https://github.com/user-attachments/assets/48bada24-121f-4edb-9765-128a4662d807" />
+
+---
+
+
+## 💰 Fiyatlandırma Yönetimi ve Desi Hesaplama
+
+CargoTrack, gönderi ücretlerinin güzergâh, gönderi tipi, ağırlık, hacimsel desi ve ek hizmetlere göre hesaplanmasını sağlayan dinamik bir fiyatlandırma altyapısına sahiptir.
+
+Admin paneli üzerinden farklı şehirler ve gönderi tipleri için özel fiyat tarifeleri oluşturulabilir, mevcut tarifeler güncellenebilir ve aktiflik durumları yönetilebilir.
+
+### 📋 Fiyat Tarifesi Yönetimi
+
+Fiyatlandırma Yönetimi ekranı üzerinden;
+
+- Yeni fiyat tarifesi oluşturma
+- Çıkış ve varış şehirlerine göre güzergâh tanımlama
+- Standart veya acil gönderi tipi belirleme
+- Başlangıç ücreti tanımlama
+- Kg / desi başına ücret belirleme
+- Ek hizmet fiyatlarını yönetme
+- Mevcut tarifeleri görüntüleme, düzenleme ve silme
+- Aktif ve pasif tarifeleri takip etme
+- Güzergâha, gönderi tipine ve duruma göre filtreleme
+
+işlemleri gerçekleştirilebilmektedir.
+
+Her fiyat tarifesi belirli bir güzergâh ve gönderi tipi için tanımlanmaktadır. Böylece farklı şehirler arasındaki gönderiler için ayrı ücretlendirme kuralları uygulanabilmektedir.
+
+### 📸 Fiyatlandırma Yönetimi Ekranı
+
+<img width="1904" height="1079" alt="17" src="https://github.com/user-attachments/assets/d970ba5c-aa07-4147-9313-606a4f2bae8e" />
+
+<br>
+
+### ➕ Yeni Fiyat Tarifesi Oluşturma
+
+Yeni Fiyat Tarifesi ekranında gönderi ücretlerini belirleyen temel parametreler tanımlanmaktadır.
+
+Tarife oluşturma sırasında aşağıdaki bilgiler girilmektedir:
+
+- Çıkış şehri
+- Varış şehri
+- Gönderi tipi (Standard / Urgent)
+- Başlangıç ücreti
+- Kg / desi başına ücret
+- Özel paketleme ücreti
+- Hediye paketi ücreti
+- Sigorta ücreti
+
+Bu yapı sayesinde fiyat tarifeleri uygulama koduna sabitlenmeden yönetim paneli üzerinden güncellenebilmektedir.
+
+### 📸 Yeni Fiyat Tarifesi Ekranı
+
+<img width="1919" height="1079" alt="18" src="https://github.com/user-attachments/assets/bc8e44c1-f311-4670-989e-9968c4d885db" />
+
+<br>
+
+### 📐 Hacimsel Desi Hesaplama
+
+CargoTrack, kargo oluşturma sırasında gönderinin fiziksel ağırlığını ve paket ölçülerini dikkate alarak hacimsel desi değerini hesaplamaktadır.
+
+**Hacimsel Desi Formülü:**
+
+\[
+Desi = \frac{En \times Boy \times Yükseklik}{3000}
+\]
+
+Paket ölçüleri santimetre cinsinden alınmaktadır.
+
+Fiyatlandırma hesabında fiziksel ağırlık ile hacimsel desi karşılaştırılarak ücretlendirmeye esas ağırlık belirlenmektedir.
+
+### 🧮 Dinamik Kargo Ücreti
+
+Gönderinin toplam ücreti; ilgili güzergâh için tanımlanan başlangıç ücreti, ücretlendirmeye esas ağırlık ve seçilen ek hizmetler üzerinden hesaplanmaktadır.
+
+Bu sayede standart ve acil gönderiler için farklı fiyat tarifeleri uygulanabilmekte, sigorta veya özel paketleme gibi ek hizmetler toplam ücrete dahil edilebilmektedir.
+
+Fiyatlandırma hesaplamaları backend tarafında gerçekleştirilerek kullanıcı arayüzünden bağımsız şekilde yönetilmektedir.
+
+---
+
+
+## 🔐 Audit Log ve İşlem Kayıtları
+
+CargoTrack, sistem üzerinde gerçekleştirilen kritik işlemlerin kayıt altına alınmasını sağlayan bir **Audit Logging** altyapısına sahiptir.
+
+Bu yapı sayesinde yöneticiler, uygulama içerisinde gerçekleştirilen işlemleri ve veri değişikliklerini merkezi bir ekran üzerinden inceleyebilmektedir.
+
+### 📋 Sistem İşlem Geçmişi
+
+Admin panelindeki **İşlem Kayıtları** ekranında oluşturma, güncelleme ve silme gibi işlemler kronolojik olarak listelenmektedir.
+
+Her işlem kaydında aşağıdaki bilgiler tutulmaktadır:
+
+- **İşlem Tarihi:** İşlemin gerçekleştirildiği tarih ve saat
+- **İşlemi Yapan:** İşlemi gerçekleştiren kullanıcı
+- **İşlem Türü:** Create, Update veya Delete
+- **Varlık / Kayıt:** İşlem yapılan Entity ve kayıt kimliği
+- **Açıklama:** Gerçekleştirilen işlemin açıklaması
+- **Değişiklik Detayları:** Kaydedilen önceki ve yeni değerler
+
+### 🔎 Veri Değişikliklerinin İncelenmesi
+
+Audit Log sistemi, desteklenen işlemlerde veri değişikliklerinin önceki ve sonraki durumlarının incelenebilmesini sağlamaktadır. Operasyonel bilgiler kayıt geçmişi üzerinden takip edilebilmektedir.
+
+Kişisel veya hassas bilgilerin gereksiz şekilde çoğaltılmaması amacıyla bazı kayıt türlerinde yalnızca işlem bilgileri ve değişen alanların adları saklanmaktadır.
+
+### 🗂️ Audit Log Kapsamı
+
+CargoTrack'te aşağıdaki temel işlemler için denetim kayıtları oluşturulmaktadır:
+
+- Kargo oluşturma ve operasyonel durum değişiklikleri
+- Şube yönetimi işlemleri
+- Müşteri kayıt işlemleri
+- Personel yönetimi işlemleri
+- Adres yönetimi işlemleri
+- Fiyat tarifesi oluşturma ve güncelleme
+- Kullanıcı hesabı oluşturma
+- Kullanıcı profil bilgilerini güncelleme
+
+### 📊 İşlem Kayıtları ve Sayfalama
+
+İşlem geçmişi, sayfalama yapısıyla görüntülenmektedir.
+
+Yöneticiler toplam işlem kaydı sayısını, mevcut sayfada görüntülenen kayıtları ve toplam sayfa sayısını takip edebilmektedir.
+
+Bu yapı sayesinde sistemdeki işlem geçmişi düzenli ve incelenebilir bir biçimde sunulmaktadır.
+
+### 📸 Audit Log — Sistem İşlem Geçmişi
+
+<img width="1902" height="1079" alt="19" src="https://github.com/user-attachments/assets/606219db-c08e-4f98-b5ec-0f58341656d8" />
+
+---
 
