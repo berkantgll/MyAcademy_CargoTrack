@@ -67,7 +67,7 @@ Kargo takip sistemi üzerinden;
 
 gibi bilgilere erişilebilir.
 
-Takip sonuçları, kargo durumlarının kronolojik olarak gösterildiği bir **zaman çizelgesi (Tracking Timeline)** üzerinden sunulmaktadır.
+Takip sonuçları, kargo durumlarının kronolojik olarak gösterildiği bir **zaman çizelgesi** üzerinden sunulmaktadır.
 
 ### 🔎 Kargo Takip Ekranı
 
